@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Settings isolado deste projeto: usa só o Maven Central.
+     O ~/.m2/settings.xml global lista repositórios (java.net com erro de certificado, intranet) que quebram o build. -->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"/>

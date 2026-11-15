@@ -1,0 +1,24 @@
+# dependências e builds
+node_modules/
+dist/
+dev-dist/
+target/
+
+# dados e logs locais
+.dev-data/
+frontend/e2e/.data/
+frontend/e2e/.backend.log
+frontend/test-results/
+frontend/playwright-report/
+*.log
+
+# segredos e backups: nunca no repositório
+.env
+.env.*
+!.env.example
+deploy/backups/
+*.enc
+
+# editor
+.idea/
+.vscode/

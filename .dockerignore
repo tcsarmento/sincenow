@@ -1,0 +1,7 @@
+**/node_modules
+**/dist
+**/dev-dist
+backend/target
+backend/.dev-data
+frontend/e2e/.data
+.git

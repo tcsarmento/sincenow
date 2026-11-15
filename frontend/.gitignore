@@ -1,0 +1,8 @@
+node_modules
+dist
+dev-dist
+*.local
+e2e/.data
+e2e/.backend.log
+test-results
+playwright-report

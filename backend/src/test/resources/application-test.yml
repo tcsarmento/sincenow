@@ -1,0 +1,5 @@
+app:
+  jwt-secret: test-secret-only-for-automated-tests-0123456789
+  cookie-secure: true
+  mail-mode: capture
+  mail-from: no-reply@contador.test

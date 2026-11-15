@@ -1,0 +1,63 @@
+package app.contador.auth;
+
+import static app.contador.common.Db.instant;
+import static app.contador.common.Db.ts;
+
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class UserRepository {
+    public record UserRow(UUID id, String email, String passwordHash, Instant emailVerifiedAt, Instant createdAt) {
+        public boolean verified() { return emailVerifiedAt != null; }
+    }
+
+    private final JdbcClient jdbc;
+
+    public UserRepository(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    private static final String COLS = "id, email, password_hash, email_verified_at, created_at";
+
+    private static UserRow map(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
+        return new UserRow(rs.getObject("id", UUID.class), rs.getString("email"), rs.getString("password_hash"),
+                instant(rs, "email_verified_at"), instant(rs, "created_at"));
+    }
+
+    public boolean insert(UUID id, String email, String hash, Instant now) {
+        return jdbc.sql("""
+                INSERT INTO users (id, email, password_hash, created_at, updated_at)
+                VALUES (:id, :email, :hash, :now, :now) ON CONFLICT (email) DO NOTHING""")
+                .param("id", id).param("email", email).param("hash", hash).param("now", ts(now))
+                .update() == 1;
+    }
+
+    public Optional<UserRow> findByEmail(String email) {
+        return jdbc.sql("SELECT " + COLS + " FROM users WHERE email = :email")
+                .param("email", email).query(UserRepository::map).optional();
+    }
+
+    public Optional<UserRow> findById(UUID id) {
+        return jdbc.sql("SELECT " + COLS + " FROM users WHERE id = :id")
+                .param("id", id).query(UserRepository::map).optional();
+    }
+
+    public void markVerified(UUID id, Instant now) {
+        jdbc.sql("UPDATE users SET email_verified_at = COALESCE(email_verified_at, :now), updated_at = :now WHERE id = :id")
+                .param("id", id).param("now", ts(now)).update();
+    }
+
+    public void updatePassword(UUID id, String hash, Instant now) {
+        jdbc.sql("UPDATE users SET password_hash = :hash, updated_at = :now WHERE id = :id")
+                .param("id", id).param("hash", hash).param("now", ts(now)).update();
+    }
+
+    /** Remove o usuário; tudo que depende dele cai em cascata (RN016). */
+    public void delete(UUID id) {
+        jdbc.sql("DELETE FROM users WHERE id = :id").param("id", id).update();
+    }
+}

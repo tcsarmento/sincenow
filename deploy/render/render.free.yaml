@@ -1,0 +1,34 @@
+# Validação gratuita: UM serviço no Render (site + API na mesma origem) + banco no Neon.
+# Escrito de memória e NÃO validado: confira os campos em render.com/docs/blueprint-spec.
+#
+# Por que um serviço só: "onrender.com" é sufixo público, então site e API em serviços separados ficariam em
+# sites diferentes e o cookie de sessão (SameSite=Lax) não iria nas requisições. Aqui o site sai do próprio backend.
+#
+# Uso: copie para a raiz do repositório como render.yaml (ou indique o caminho no painel) e crie um Blueprint.
+
+services:
+  - type: web
+    name: contador
+    runtime: docker
+    plan: free              # dorme após ~15 min sem acesso e acorda em ~1 min
+    region: ohio            # confira as regiões disponíveis
+    dockerfilePath: ./backend/Dockerfile.free
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      # Neon: URL JDBC (endpoint DIRETO, sem "-pooler"), p.ex. jdbc:postgresql://ep-xxx.sa-east-1.aws.neon.tech/neondb?sslmode=require
+      - { key: SPRING_DATASOURCE_URL, sync: false }
+      - { key: SPRING_DATASOURCE_USERNAME, sync: false }
+      - { key: SPRING_DATASOURCE_PASSWORD, sync: false }
+      - key: APP_JWT_SECRET
+        generateValue: true
+      - key: APP_COOKIE_SECURE
+        value: "true"
+      # Endereço público do serviço (https://contador-xxxx.onrender.com). Preencha depois do primeiro deploy.
+      - { key: APP_URL, sync: false }
+      - { key: APP_ALLOWED_ORIGIN, sync: false }
+      # E-mail pela API HTTP da Brevo (o SMTP é bloqueado no plano gratuito).
+      - key: APP_MAIL_MODE
+        value: brevo
+      - { key: APP_MAIL_FROM, sync: false }   # remetente verificado na Brevo
+      - { key: BREVO_API_KEY, sync: false }

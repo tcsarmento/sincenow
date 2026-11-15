@@ -1,0 +1,54 @@
+server:
+  port: ${PORT:8080}
+  # Atrás do Caddy: usa X-Forwarded-For para o IP real do cliente (limites por IP), só vindo de proxies internos.
+  forward-headers-strategy: native
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: contador-backend
+  # A conexão vem do ambiente: SPRING_DATASOURCE_URL (completa) ou DB_HOST/DB_PORT/DB_NAME (como o Render fornece),
+  # mais SPRING_DATASOURCE_USERNAME e _PASSWORD.
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:contador}}
+  mvc:
+    contentnegotiation:
+      media-types:
+        webmanifest: application/manifest+json
+  jackson:
+    default-property-inclusion: non_null
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  # Segredos só por ambiente (APP_JWT_SECRET, mínimo 32 caracteres). Nunca no repositório.
+  allowed-origin: ${APP_ALLOWED_ORIGIN:http://localhost:5173}
+  app-url: ${APP_URL:http://localhost:5173}
+  cookie-secure: ${APP_COOKIE_SECURE:true}
+  access-ttl: 15m
+  refresh-ttl: 30d
+  verification-ttl: 24h
+  reset-ttl: 1h
+  # smtp (padrão, exige SPRING_MAIL_HOST etc.), brevo (API HTTP, exige BREVO_API_KEY), log (só desenvolvimento) ou capture (testes).
+  mail-mode: ${APP_MAIL_MODE:smtp}
+  brevo:
+    api-key: ${BREVO_API_KEY:}
+  mail-from: ${APP_MAIL_FROM:no-reply@localhost}
+  limits:
+    login-per-email: 5
+    login-per-ip: 20
+    login-window: 15m
+    register-per-ip: 10
+    forgot-per-hour: 3
+    resend-per-hour: 3
+    sync-per-minute: 60
+    max-body-bytes: 1048576
+    max-sync-operations: 200

@@ -1,0 +1,73 @@
+# 08 — Testes
+
+Ferramentas: Vitest (frontend), testes de integração no backend, Playwright (E2E).
+
+## Motor de contadores
+| ID | Cenário | Esperado |
+|---|---|---|
+| TST-001 | Alterar data inicial contínuo | Recalcular dias |
+| TST-002 | Alterar data inicial reiniciável sem reset | Recalcular dias |
+| TST-003 | Alterar data inicial após reset | Preservar contagem desde o último reset |
+| TST-004 | Alterar data inicial para futuro | Rejeitar |
+| TST-005 | Reiniciar hoje | Registrar evento |
+| TST-006 | Reset retroativo pela API | Rejeitar |
+| TST-007 | Reset em outro fuso | Usar fuso original |
+| TST-008 | Viajar para outro fuso | Preservar cálculo |
+| TST-009 | Alterar fuso do dispositivo | Não alterar contador |
+| TST-010 | Meta alcançada | Exibir dias após a meta |
+| TST-025 | Data inicial "amanhã" em um fuso e "hoje" em outro | Aceitar ou rejeitar conforme o fuso do contador |
+
+## Autenticação e exclusão
+| ID | Cenário | Esperado |
+|---|---|---|
+| TST-011 | Cadastro com e-mail válido | Conta criada |
+| TST-012 | Cadastro com e-mail duplicado | Erro de validação |
+| TST-013 | Senha incorreta | Login negado |
+| TST-014 | Recuperação de senha | Token de recuperação válido |
+| TST-015 | Excluir conta | Dados remotos excluídos |
+| TST-016 | Excluir conta | IndexedDB preservado |
+| TST-017 | Após exclusão | Aplicação em modo visitante |
+| TST-018 | Login em outro dispositivo | Dados disponíveis após sincronização |
+| TST-026 | Excluir conta, criar outra e importar | Todos os contadores sobem como criação |
+
+## Sincronização
+| ID | Cenário | Esperado |
+|---|---|---|
+| TST-019 | Reset offline | Evento enfileirado |
+| TST-020 | Sincronizar reset válido | Evento importado |
+| TST-021 | Repetir requisição (mesmo `eventId` ou `Idempotency-Key`) | Não duplicar evento |
+| TST-022 | Alteração concorrente | Detectar conflito (409) |
+| TST-023 | Excluir conta com fila pendente | Não enviar operações após exclusão |
+| TST-024 | Falha na migração | Manter dados locais |
+| TST-037 | Reset offline sincronizado dias depois | Aceito com `origin = OFFLINE` |
+
+## Segurança e privacidade
+| ID | Cenário | Esperado |
+|---|---|---|
+| TST-027 | Excesso de tentativas de login | Bloqueio temporário |
+| TST-028 | Acesso a contador de outro usuário (todos os endpoints) | 404 |
+| TST-029 | Forgot-password com e-mail inexistente | Mesma resposta do existente |
+| TST-030 | Cookies da sessão | Flags HttpOnly, Secure e SameSite |
+| TST-031 | Requisição sem cabeçalho CSRF | Rejeitada |
+| TST-032 | Sync sem e-mail verificado | Bloqueado |
+| TST-033 | Payload acima do limite | Rejeitado |
+| TST-034 | Exportação de dados | JSON completo, só do usuário |
+| TST-035 | Restauração de backup em ambiente limpo | Dados íntegros |
+| TST-036 | Cabeçalhos de segurança | Presentes |
+
+## E2E principal (Playwright)
+1. Abrir o app sem cadastro
+2. Criar contador contínuo
+3. Alterar data inicial
+4. Criar contador reiniciável
+5. Reiniciar contador
+6. Consultar histórico
+7. Fechar e reabrir o app
+8. Verificar persistência
+9. Criar conta e verificar e-mail
+10. Sincronizar contadores
+11. Excluir conta
+12. Verificar dados locais
+13. Continuar como visitante
+
+Deve rodar antes do lançamento.

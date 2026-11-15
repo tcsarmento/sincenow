@@ -1,0 +1,100 @@
+# 01 — Regras de negócio
+
+## Decisões oficiais
+| Assunto | Decisão |
+|---|---|
+| Alteração da data inicial | Permitida livremente |
+| Reinicialização | Somente na data atual |
+| Fuso horário | Preservar o fuso original do contador |
+| Exclusão de conta | Manter dados locais como visitante |
+| Cadastro | E-mail e senha |
+
+## Tipos de contador
+`CONTINUOUS`, `RESETTABLE`, `TARGET`.
+
+## RN013 — Alteração da data inicial
+- Pode ser alterada livremente depois da criação.
+- Recalcula os dias imediatamente.
+- Não cria evento RESET e não apaga eventos existentes.
+- Não permite data futura em CONTINUOUS e RESETTABLE (validação na aplicação, no fuso do contador; não é CHECK de banco).
+- Em TARGET, não altera `targetDate`; os dois campos são independentes.
+- Gera registro em auditoria, separado do histórico de reinicializações.
+- Em RESETTABLE: antes do primeiro reset conta-se desde `startDate`; depois, desde o último RESET. Alterar `startDate` após um reset não muda a contagem atual.
+- Exemplo (hoje = 15/11/2026): 01/01/2025 → 683 dias; alterando para 01/03/2025 → 624 dias.
+
+## RN014 — Reinicialização somente na data atual
+- Não existe reset retroativo.
+- Fluxo: solicitar → confirmar → servidor identifica o instante atual no fuso do contador → registra RESET → contador mostra 0 dia.
+- Online: o servidor gera o instante; a requisição não tem `eventDate`.
+- Offline: o app registra `clientEventAt` e envia na sincronização (ver 04). O evento é marcado `origin = OFFLINE`, sem fingir validação de horário.
+- Validação na sincronização: `clientEventAt` não pode estar no futuro (tolerância de 5 minutos, valor sugerido) e deve ser posterior ao último RESET e ao `startDate`.
+- Se falhar: evento fica `CONFLICT` no cliente; o usuário escolhe registrar no instante da sincronização ou descartar.
+- Idempotência: o `id` do evento é a chave idempotente; no reset online o `Idempotency-Key` vira o `id`. Repetir devolve o resultado original sem duplicar.
+
+## RN015 — Fuso horário original
+- Cada contador tem `timezoneId` IANA (ex.: America/Belem), definido na criação, imutável no MVP.
+- Validado com `ZoneId.of()` no backend.
+- Cálculos, "hoje" e resets usam o fuso do contador, nunca o do dispositivo.
+- Mudança de fuso no futuro exigirá ação explícita com confirmação de como a contagem será reinterpretada.
+
+## RN016 — Exclusão de conta
+- Remove a conta e todos os dados no servidor (contadores, eventos, auditorias, tokens), em transação com ON DELETE CASCADE.
+- Invalida sessões e revoga tokens de recuperação.
+- O app limpa credenciais, mas **mantém o IndexedDB** e volta ao modo visitante; a sincronização é desativada e a fila é descartada.
+- Ao excluir, contadores e eventos locais voltam para `PENDING` e `version = 0`, para poderem ser importados por uma conta nova. Uma nova conta é um novo usuário, sem referência oculta à anterior.
+- Aviso obrigatório antes de confirmar: pendências podem não chegar ao servidor; a cópia local fica só naquele dispositivo e não é criptografada; backups no servidor expiram em até 30 dias.
+- A API não retorna dados depois da exclusão.
+
+Fluxo:
+```
+Solicitar exclusão → avisar → confirmar → DELETE /users/me
+  ├─ Sucesso → limpar credenciais e sessão → descartar fila → manter IndexedDB → modo visitante
+  └─ Falha   → manter sessão, fila e dados → informar erro
+```
+
+## RN017 — Cadastro e autenticação
+E-mail e senha; login; logout; recuperação de senha por e-mail; exclusão de conta. Google Login fora do MVP.
+
+## RN018 — Senhas
+Argon2id; mínimo 10 e máximo 128 caracteres; rejeitar senhas muito comuns.
+
+## RN019 — Sessão
+- Access token de 15 min; refresh token de 30 dias, rotacionado a cada uso.
+- Cookie `HttpOnly`, `Secure`, `SameSite=Lax`; nunca `localStorage`.
+- App e API no mesmo site. CSRF: cabeçalho customizado obrigatório em requisições que alteram dados.
+
+## RN020 — Limites
+| Endpoint | Limite |
+|---|---|
+| Login | 5 tentativas / 15 min por e-mail e por IP |
+| Forgot-password | 3 / hora |
+| Cadastro | 10 / hora por IP |
+| Sync | 60 / min por usuário |
+
+Payload do sync: máx. 1 MB e 200 operações por lote. Validar todos os campos (ZoneId, tamanhos, UUIDs).
+
+## RN021 — Enumeração de e-mails
+Login e forgot-password respondem igual exista a conta ou não. O cadastro duplicado retorna erro de validação (troca consciente, mitigada pelo limite).
+
+## RN022 — Verificação de e-mail
+Cadastro envia link de confirmação. O app funciona sem confirmar, mas a sincronização só é ativada após confirmação.
+
+## RN023 — Transporte e cabeçalhos
+HTTPS obrigatório, HSTS, CSP restritiva sem scripts inline, CORS limitado à origem do app, `X-Content-Type-Options`, `Referrer-Policy`.
+
+## RN024 — Autorização
+Todo acesso confere o dono do contador. Contador de outro usuário responde 404. Vale para `/sync`.
+
+## RN025 — Logs e segredos
+Sem senha, token ou e-mail em claro nos logs (usar ID). Segredos em variáveis de ambiente. CI com varredura de dependências e segredos.
+
+## RN026 — Dados e direitos (LGPD)
+Dados tratados: e-mail, hash de senha, contadores e histórico. Nomes de contador podem ser sensíveis (saúde, vícios, relacionamentos): sem analytics de terceiros, disco criptografado, logs mínimos. Acesso/portabilidade via exportação JSON; exclusão via RN016; correção pelo próprio usuário.
+
+## RN027 — Retenção
+Backups e logs por no máximo 30 dias. A política de privacidade informa que dados excluídos podem permanecer em backups até esse prazo.
+
+## Decisões complementares
+- Data futura: proibida em CONTINUOUS e RESETTABLE; em TARGET a data-alvo manda.
+- Fuso imutável no MVP.
+- Armazenar o identificador IANA completo, não o deslocamento UTC.

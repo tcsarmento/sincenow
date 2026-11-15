@@ -1,0 +1,11 @@
+# Perfil da hospedagem gratuita (Render + Neon): SPRING_PROFILES_ACTIVE=free.
+spring:
+  datasource:
+    hikari:
+      # O Neon suspende o banco quando ocioso e derruba as conexões: pool pequeno, sem conexões paradas
+      # e com vida curta, para nunca reaproveitar uma conexão morta.
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 60000
+      max-lifetime: 240000
+      connection-timeout: 30000

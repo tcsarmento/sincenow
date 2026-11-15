@@ -1,0 +1,72 @@
+# 07 — Backlog
+
+Pontos são esforço relativo (estimativas; os marcados na v1.1.1 e v1.2 são do autor da especificação).
+
+## Novas tarefas v1.1 (52 pontos)
+| ID | Épico | Tarefa | Pts |
+|---|---|---|---|
+| CNT-011 | Motor | Implementar alteração de data inicial | 3 |
+| CNT-012 | Motor | Validar data futura | 2 |
+| CNT-013 | Motor | Garantir independência entre data inicial e último reset | 3 |
+| EVT-009 | Histórico | Registrar alteração de data inicial na auditoria | 3 |
+| EVT-010 | Histórico | Bloquear data retroativa no reset | 2 |
+| EVT-011 | Histórico | Implementar idempotência de eventos | 3 |
+| PWA-013 | PWA | Implementar reset offline | 5 |
+| PWA-014 | PWA | Preservar dados após logout e exclusão | 3 |
+| AUTH-012 | Autenticação | Implementar recuperação por e-mail | 5 |
+| AUTH-013 | Autenticação | Implementar exclusão de conta | 3 |
+| AUTH-014 | Autenticação | Implementar retorno ao modo visitante | 3 |
+| SYN-019 | Sincronização | Validar eventos offline | 5 |
+| SYN-020 | Sincronização | Impedir sincronização após exclusão | 3 |
+| SYN-021 | Sincronização | Reimportar dados locais após novo cadastro (inclui reset de estado para PENDING) | 3 |
+| SEC-011 | Segurança | Tokens de recuperação de senha | 3 |
+| SEC-012 | Segurança | Garantir remoção dos dados remotos | 3 |
+
+## Novas tarefas v1.1.1 (9 pontos)
+| ID | Épico | Tarefa | Pts |
+|---|---|---|---|
+| SYN-022 | Sincronização | Endpoint `/sync/events` com validação de eventos offline | 3 |
+| SYN-023 | Sincronização | Operação `START_DATE_CHANGE` na fila, com 409 e `expectedVersion` | 3 |
+| AUTH-015 | Autenticação | Refresh tokens e revogação | 3 |
+
+## Novas tarefas v1.2 (50 pontos)
+| ID | Épico | Tarefa | Pts | Sprint |
+|---|---|---|---|---|
+| SEC-013 | Segurança | Argon2id e política de senha | 2 | 6 |
+| SEC-014 | Segurança | Limite de requisições | 3 | 6 |
+| SEC-015 | Segurança | Cookies HttpOnly e CSRF | 3 | 6 |
+| SEC-016 | Segurança | Cabeçalhos: HSTS, CSP e CORS | 2 | 6 |
+| SEC-017 | Segurança | Testes de autorização (IDOR) | 3 | 6 e 7 |
+| SEC-018 | Segurança | Limites e validação no sync | 2 | 7 |
+| SEC-019 | Segurança | Verificação de e-mail | 3 | 6 |
+| SEC-020 | Segurança | Varredura de dependências e segredos no CI | 2 | 1 |
+| SEC-021 | Segurança | Logs sem dados pessoais | 1 | 6 |
+| LGP-001 | LGPD | Política de privacidade e termos | 3 | 8 |
+| LGP-002 | LGPD | Exportação de dados | 3 | 7 |
+| LGP-003 | LGPD | Retenção de backups e logs | 2 | 8 |
+| INF-001 | Infra | Docker Compose, Caddy e Postgres | 3 | 8 |
+| INF-002 | Infra | Backup criptografado e teste de restauração | 3 | 8 |
+| INF-003 | Infra | Monitoramento | 2 | 8 |
+| INF-004 | Infra | Deploy do PWA (CI/CD) | 2 | 1 |
+| FRT-001 | Frontend | Setup da stack | 3 | 1 |
+| UX-001 | UX | Wireframes das telas | 5 | 1 a 2 |
+| UX-002 | UX | Acessibilidade e textos externalizados | 3 | 3 |
+
+**Acréscimo desta versão: 52 + 9 + 50 = 111 pontos** sobre o backlog anterior.
+
+## Sprints
+| Sprint | Entrega | Principais alterações |
+|---|---|---|
+| 1 | Fundação | Projetos, Docker, PostgreSQL, CI, deploy do PWA, setup do frontend, wireframes, varredura no CI |
+| 2 | Motor | Cálculos, fusos e alteração de datas |
+| 3 | Interface | Dashboard, CRUD, personalização, acessibilidade |
+| 4 | Persistência | IndexedDB, histórico, reset e auditoria |
+| 5 | PWA | Offline, instalação e reset offline |
+| 6 | Autenticação | E-mail, senha, recuperação, verificação, sessões, segurança |
+| 7 | Sincronização | Migração, conflitos, exclusão de conta, exportação |
+| 8 | Produção | Segurança final, LGPD, backup, infra e publicação |
+
+A complexidade adicional está nas sprints 4, 6 e 7. Recomendação: entregar o MVP local antes de investir na sincronização.
+
+## Próxima entrega técnica
+Contratos de domínio e casos de teste do `CounterCalculationService`, base do frontend e do backend.

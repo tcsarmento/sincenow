@@ -1,0 +1,37 @@
+# SITE_ADDRESS vem do .env: o domínio (HTTPS automático) ou "localhost" para testar (certificado local).
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# API: mesma origem do site, então os cookies da sessão funcionam sem CORS.
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	# O health check é interno; não é exposto.
+	handle /actuator/* {
+		respond 404
+	}
+
+	# Site estático (PWA) com fallback para o index.html (rotas do app).
+	handle {
+		root * /srv
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+
+		# O service worker e o index precisam revalidar para as atualizações chegarem.
+		@revalidate path /index.html /sw.js /registerSW.js /manifest.webmanifest
+		header @revalidate Cache-Control "no-cache"
+
+		try_files {path} /index.html
+		file_server
+	}
+}

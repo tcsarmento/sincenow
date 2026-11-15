@@ -1,0 +1,12 @@
+# Somente desenvolvimento local (DevApplication). O segredo abaixo não vale para nenhum ambiente real.
+app:
+  jwt-secret: dev-only-secret-do-not-use-anywhere-else-0123456789
+  cookie-secure: false
+  mail-mode: log
+  mail-from: no-reply@localhost
+  allowed-origin: http://localhost:5173
+  app-url: http://localhost:5173
+  # Só desenvolvimento: testes manuais e automáticos criam muitas contas do mesmo IP.
+  limits:
+    register-per-ip: 1000
+    login-per-ip: 1000

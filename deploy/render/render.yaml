@@ -1,0 +1,92 @@
+# Alternativa ao VPS: o mesmo sistema no Render (Blueprint).
+# ATENÇÃO: escrito de memória e NÃO validado (sem acesso ao Render). Os nomes dos planos e dos campos podem ter mudado:
+# confira no painel e na documentação (render.com/docs/blueprint-spec) antes de aplicar.
+# Troque SEUDOMINIO.COM pelo domínio real (aqui e nas variáveis marcadas abaixo).
+#
+# Uso: copie este arquivo para a raiz do repositório com o nome render.yaml (ou indique o caminho no painel)
+# e crie um "Blueprint" apontando para o repositório no GitHub.
+
+databases:
+  - name: contador-db
+    databaseName: contador
+    user: contador
+    region: ohio            # sem região em São Paulo; Ohio/Virgínia são as mais próximas do Brasil (confira)
+    plan: basic-256mb       # plano pago; o gratuito expira em 30 dias e não tem backup (confira o nome atual)
+
+services:
+  # --- API (Spring Boot) ---
+  - type: web
+    name: contador-api
+    runtime: docker
+    region: ohio
+    plan: starter           # plano pago de entrada (512 MB, confira); o gratuito dorme e o primeiro acesso demora ~1 min
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: contador-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: contador-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: contador-db, property: database }
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase: { name: contador-db, property: user }
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase: { name: contador-db, property: password }
+      - key: APP_JWT_SECRET
+        generateValue: true
+      - key: APP_COOKIE_SECURE
+        value: "true"
+      - key: APP_ALLOWED_ORIGIN
+        value: https://app.SEUDOMINIO.COM
+      - key: APP_URL
+        value: https://app.SEUDOMINIO.COM
+      - key: APP_MAIL_MODE
+        value: smtp
+      - key: APP_MAIL_FROM
+        value: no-reply@SEUDOMINIO.COM
+      # Credenciais do provedor de e-mail: o Render pergunta o valor ao criar o Blueprint (não ficam no arquivo).
+      - { key: SPRING_MAIL_HOST, sync: false }
+      - { key: SPRING_MAIL_PORT, value: "587" }
+      - { key: SPRING_MAIL_USERNAME, sync: false }
+      - { key: SPRING_MAIL_PASSWORD, sync: false }
+      - { key: SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH, value: "true" }
+      - { key: SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE, value: "true" }
+      # Heap menor para caber nos 512 MB do plano de entrada.
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=55 -XX:MaxMetaspaceSize=128m -Xss512k -XX:+UseSerialGC"
+
+  # --- Site (PWA estático) ---
+  - type: web
+    name: contador-web
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://api.SEUDOMINIO.COM
+    routes:
+      # Rotas do app (/verify-email, /reset-password...) caem no index.html.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.SEUDOMINIO.COM; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
