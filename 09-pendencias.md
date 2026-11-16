@@ -20,6 +20,7 @@
 ## Desvios da spec feitos no backend (revisar)
 - Limite de login por IP: 20 por 15 min (a spec dizia 5 por e-mail **e** por IP); 5 por IP bloquearia redes compartilhadas. Por e-mail continua 5.
 - Lista de senhas comuns embutida é curta (24 itens); trocar por uma lista grande antes do lançamento.
+- Identidade visual: nome **SinceNow** (decidido em 2026-11-16), estilo limpo e moderno, paleta índigo→violeta, fonte Inter empacotada (`frontend/src/fonts`, licença OFL), ícones gerados por `npm run icons`. Falta: domínio e textos legais.
 - Modo gratuito (Render + Neon + Brevo): `BrevoMailSender` (API HTTP, `APP_MAIL_MODE=brevo`), site servido pelo backend (`SiteConfig`, CSP por caminho em `CspFilter`), perfil `free` e `Dockerfile.free`. Testado localmente; build da imagem, blueprint, Neon e Brevo reais **não testados** (`deploy/render/README.free.md`).
 - Envio de e-mail: `SmtpMailSender` pronto e testado com servidor SMTP embutido; falta escolher o provedor e testar com ele. `LoggingMailSender` só em desenvolvimento; o padrão agora é `smtp` (sem SMTP configurado o backend não sobe).
 - `DELETE /users/me` não pede a senha de novo; considerar reautenticação para evitar exclusão com sessão roubada.

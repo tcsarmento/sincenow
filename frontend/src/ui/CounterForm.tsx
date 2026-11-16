@@ -4,7 +4,15 @@ import type { Counter, CounterType } from '../domain/types';
 import { ValidationError } from '../domain/validation';
 import { errorMessage, t, typeLabels } from '../i18n/pt-BR';
 
-export const COLORS = ['#2563eb', '#16a34a', '#dc2626', '#d97706', '#9333ea', '#0891b2'];
+export const COLORS = ['#4f46e5', '#0d9488', '#e11d48', '#f59e0b', '#8b5cf6', '#0ea5e9'];
+const COLOR_NAMES: Record<string, string> = {
+  '#4f46e5': 'Índigo',
+  '#0d9488': 'Verde-água',
+  '#e11d48': 'Rosa',
+  '#f59e0b': 'Âmbar',
+  '#8b5cf6': 'Violeta',
+  '#0ea5e9': 'Azul-céu',
+};
 
 function allTimezones(): string[] {
   const zones = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone');
@@ -121,7 +129,7 @@ export function CounterForm({ counter, onDone, onCancel }: Props) {
               key={c}
               className={c === color ? 'swatch selected' : 'swatch'}
               style={{ background: c }}
-              aria-label={c}
+              aria-label={COLOR_NAMES[c] ?? c}
               aria-pressed={c === color}
               onClick={() => setColor(c)}
             />

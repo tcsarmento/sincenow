@@ -1,6 +1,8 @@
+import type { CSSProperties } from 'react';
 import { calculate } from '../domain/calc';
 import type { Counter, CounterEvent } from '../domain/types';
-import { resultLabel, t } from '../i18n/pt-BR';
+import { resultLabel, t, typeLabels } from '../i18n/pt-BR';
+import { Chevron } from './Icons';
 
 interface Props {
   counter: Counter;
@@ -11,8 +13,13 @@ interface Props {
 
 export function CounterCard({ counter, events, now, onOpen }: Props) {
   const result = calculate(counter, events, now);
+  const style = counter.color ? ({ '--c': counter.color } as CSSProperties) : undefined;
   return (
-    <button className="card" style={{ borderLeftColor: counter.color ?? 'var(--accent)' }} onClick={onOpen}>
+    <button className="card" style={style} onClick={onOpen}>
+      <span className="card-value">
+        <strong>{result.days}</strong>
+        <small>{resultLabel(result)}</small>
+      </span>
       <span className="card-main">
         <span className="card-name">
           {counter.favorite && <span aria-label="favorito">★ </span>}
@@ -20,11 +27,9 @@ export function CounterCard({ counter, events, now, onOpen }: Props) {
           {counter.syncStatus === 'CONFLICT' && <span aria-label="conflito de sincronização"> ⚠</span>}
         </span>
         {counter.description && <span className="card-desc">{counter.description}</span>}
+        <span className="card-type">{typeLabels[counter.type]}</span>
       </span>
-      <span className="card-value">
-        <strong>{result.days}</strong>
-        <small>{resultLabel(result)}</small>
-      </span>
+      <Chevron className="card-arrow" />
       <span className="sr-only">{t.edit}</span>
     </button>
   );

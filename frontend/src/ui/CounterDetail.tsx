@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { db } from '../data/db';
 import { deleteCounter, resetCounter } from '../data/repo';
 import { calculate } from '../domain/calc';
@@ -48,7 +48,7 @@ export function CounterDetail({ counter, now, onBack, onEdit }: Props) {
       </h2>
       {counter.description && <p className="muted">{counter.description}</p>}
 
-      <div className="hero" style={{ color: counter.color ?? 'var(--accent)' }}>
+      <div className="hero" style={counter.color ? ({ '--c': counter.color } as CSSProperties) : undefined}>
         <strong>{result.days}</strong>
         <span>{resultLabel(result)}</span>
       </div>

@@ -37,6 +37,16 @@ export const t = {
   targetOn: 'meta em',
   timezoneShort: 'fuso',
   offline: 'Funciona sem internet. Seus dados ficam neste dispositivo.',
+  theme: 'Tema',
+  themeModes: { system: 'automático', light: 'claro', dark: 'escuro' },
+  install: {
+    title: 'Instalar o app',
+    text: 'Instale o SinceNow para abrir direto da tela inicial, mesmo sem internet.',
+    iosText: 'No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".',
+    action: 'Instalar',
+    later: 'Agora não',
+    gotIt: 'Entendi',
+  },
 } as const;
 
 export const typeLabels: Record<CounterType, string> = {

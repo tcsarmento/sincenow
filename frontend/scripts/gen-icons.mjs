@@ -1,9 +1,12 @@
-// Gera icon-192.png e icon-512.png (fundo azul + relógio simples) sem dependências.
+// Gera os ícones PNG do SinceNow (anel de progresso + ponto sobre degradê índigo→violeta) sem dependências.
+// Mesmo desenho de public/icon.svg. Saídas em public/: icon-192, icon-512 (cantos arredondados, "any"),
+// icon-maskable-512 (sangria total, conteúdo na zona segura do Android) e apple-touch-icon (180, sangria total).
 import { deflateSync } from 'node:zlib';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
-const BLUE = [37, 99, 235];
-const WHITE = [255, 255, 255];
+const FROM = [0x4f, 0x46, 0xe5];
+const TO = [0x8b, 0x5c, 0xf6];
+const SS = 4; // supersampling por eixo (bordas suaves)
 
 function crc32(buf) {
   let c, crc = 0xffffffff;
@@ -24,34 +27,54 @@ function chunk(type, data) {
   return Buffer.concat([len, td, crc]);
 }
 
-function distToSegment(px, py, ax, ay, bx, by) {
-  const dx = bx - ax, dy = by - ay;
-  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
-  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+/** Coordenadas em 0..512 (o mesmo viewBox do SVG). */
+const R = 132, HALF = 23, CAP = [256, 124], END = [124, 256], DOT = 40;
+
+function inLogo(x, y) {
+  if (Math.hypot(x - 256, y - 256) <= DOT) return true;
+  const dx = x - 256, dy = y - 256;
+  const d = Math.hypot(dx, dy);
+  // O arco vai do topo (-90°) até a esquerda (180°), no sentido horário: o quadrante superior esquerdo fica aberto.
+  if (Math.abs(d - R) <= HALF && !(dx < 0 && dy < 0)) return true;
+  // Pontas arredondadas
+  return Math.hypot(x - CAP[0], y - CAP[1]) <= HALF || Math.hypot(x - END[0], y - END[1]) <= HALF;
 }
 
-function png(size) {
-  const raw = Buffer.alloc((size * 3 + 1) * size);
-  const c = size / 2;
-  const ring = size * 0.29, stroke = size * 0.078;
-  const hand = size * 0.035;
-  for (let y = 0; y < size; y++) {
-    raw[y * (size * 3 + 1)] = 0;
-    for (let x = 0; x < size; x++) {
-      const d = Math.hypot(x - c, y - c);
-      const onRing = Math.abs(d - ring) < stroke / 2;
-      const onHand =
-        distToSegment(x, y, c, size * 0.31, c, c + size * 0.02) < hand ||
-        distToSegment(x, y, c, c + size * 0.02, c + size * 0.125, size * 0.585) < hand;
-      const [r, g, b] = onRing || onHand ? WHITE : BLUE;
-      const o = y * (size * 3 + 1) + 1 + x * 3;
-      raw[o] = r; raw[o + 1] = g; raw[o + 2] = b;
+function inRounded(x, y, radius) {
+  const cx = Math.min(Math.max(x, radius), 512 - radius);
+  const cy = Math.min(Math.max(y, radius), 512 - radius);
+  return Math.hypot(x - cx, y - cy) <= radius;
+}
+
+function png(size, { rounded }) {
+  const stride = size * 4 + 1;
+  const raw = Buffer.alloc(stride * size);
+  const scale = 512 / size;
+  for (let py = 0; py < size; py++) {
+    raw[py * stride] = 0;
+    for (let px = 0; px < size; px++) {
+      let white = 0, inside = 0;
+      for (let sy = 0; sy < SS; sy++) {
+        for (let sx = 0; sx < SS; sx++) {
+          const x = (px + (sx + 0.5) / SS) * scale;
+          const y = (py + (sy + 0.5) / SS) * scale;
+          if (rounded && !inRounded(x, y, 112)) continue;
+          inside++;
+          if (inLogo(x, y)) white++;
+        }
+      }
+      const t = (px + py) / (2 * size);
+      const o = py * stride + 1 + px * 4;
+      const total = SS * SS;
+      const w = inside ? white / inside : 0;
+      for (let i = 0; i < 3; i++) raw[o + i] = Math.round((FROM[i] + (TO[i] - FROM[i]) * t) * (1 - w) + 255 * w);
+      raw[o + 3] = Math.round((inside / total) * 255);
     }
   }
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(size, 0);
   ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8; ihdr[9] = 2;
+  ihdr[8] = 8; ihdr[9] = 6; // 8 bits, RGBA
   return Buffer.concat([
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
     chunk('IHDR', ihdr),
@@ -61,5 +84,8 @@ function png(size) {
 }
 
 mkdirSync('public', { recursive: true });
-for (const s of [192, 512]) writeFileSync(`public/icon-${s}.png`, png(s));
+writeFileSync('public/icon-192.png', png(192, { rounded: true }));
+writeFileSync('public/icon-512.png', png(512, { rounded: true }));
+writeFileSync('public/icon-maskable-512.png', png(512, { rounded: false }));
+writeFileSync('public/apple-touch-icon.png', png(180, { rounded: false }));
 console.log('ícones gerados em public/');

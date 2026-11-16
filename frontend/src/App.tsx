@@ -12,8 +12,11 @@ import { AuthScreen } from './ui/AuthScreen';
 import { CounterCard } from './ui/CounterCard';
 import { CounterDetail } from './ui/CounterDetail';
 import { CounterForm } from './ui/CounterForm';
+import { EmptyArt, Logo } from './ui/Icons';
+import { InstallBanner } from './ui/InstallBanner';
 import { ResetPasswordPage, VerifyEmailPage } from './ui/LinkPages';
 import { SyncChip } from './ui/SyncChip';
+import { ThemeToggle } from './ui/ThemeToggle';
 import { useNow } from './ui/useNow';
 
 type Route =
@@ -59,10 +62,13 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>{APP_NAME}</h1>
+        <h1 className="brand">
+          <Logo />
+          {APP_NAME}
+        </h1>
         <div className="header-actions">
           <SyncChip onOpen={() => setRoute({ view: session.status === 'guest' ? 'auth' : 'account' })} />
-          {route.view === 'list' && <button onClick={() => setRoute({ view: 'form' })}>+ {t.newCounter}</button>}
+          <ThemeToggle />
         </div>
       </header>
 
@@ -89,9 +95,11 @@ export default function App() {
           />
         )}
 
+        {route.view === 'list' && <InstallBanner />}
         {route.view === 'list' &&
           (counters && sorted.length === 0 ? (
             <div className="empty">
+              <EmptyArt />
               <h2>{t.emptyTitle}</h2>
               <p>{t.emptyHint}</p>
             </div>
@@ -109,6 +117,12 @@ export default function App() {
             </div>
           ))}
       </main>
+
+      {route.view === 'list' && (
+        <button className="fab" onClick={() => setRoute({ view: 'form' })}>
+          + {t.newCounter}
+        </button>
+      )}
 
       <footer>{t.offline}</footer>
     </div>

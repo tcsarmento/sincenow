@@ -32,7 +32,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `([ -f '${data}/postmaster.pid' ] && kill $(head -1 '${data}/postmaster.pid') 2>/dev/null; sleep 1; rm -rf '${data}') &&  DEV_DATA_DIR='${data}' DEV_PG_PORT=54330 SERVER_PORT=${API_PORT} ../backend/mvn.sh spring-boot:test-run > e2e/.backend.log 2>&1`,
+      command: `([ -f '${data}/postmaster.pid' ] && kill $(head -1 '${data}/postmaster.pid') 2>/dev/null; sleep 1; rm -rf '${data}') &&  DEV_DATA_DIR='${data}' DEV_PG_PORT=54330 SERVER_PORT=${API_PORT} APP_ALLOWED_ORIGIN=http://localhost:${WEB_PORT} ../backend/mvn.sh spring-boot:test-run > e2e/.backend.log 2>&1`,
       url: `http://localhost:${API_PORT}/actuator/health`,
       timeout: 240_000,
       reuseExistingServer: false,

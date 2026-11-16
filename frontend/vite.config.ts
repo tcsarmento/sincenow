@@ -15,8 +15,9 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // As chamadas da API nunca podem cair no index.html do app offline.
-      workbox: { navigateFallbackDenylist: [/^\/api\//] },
-      includeAssets: ['icon.svg'],
+      // A fonte entra no cache para o app abrir idêntico offline.
+      workbox: { navigateFallbackDenylist: [/^\/api\//], globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'] },
+      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: APP_NAME,
         short_name: APP_SHORT_NAME,
@@ -29,7 +30,7 @@ export default defineConfig({
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
     }),

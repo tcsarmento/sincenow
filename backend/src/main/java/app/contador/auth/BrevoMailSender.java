@@ -58,7 +58,7 @@ public class BrevoMailSender implements MailSender {
     private void send(String to, String subject, String text) {
         try {
             String body = mapper.writeValueAsString(Map.of(
-                    "sender", Map.of("email", props.mailFrom(), "name", "Contador"),
+                    "sender", Map.of("email", props.mailFrom(), "name", "SinceNow"),
                     "to", List.of(Map.of("email", to)),
                     "subject", subject,
                     "textContent", text));
