@@ -13,6 +13,8 @@
 
 - 2026-12-10: feriados nacionais como contadores TARGET do mês corrente, por conta, atualizados localmente ao abrir o app (RN029 em 01; V8 em 02; PATCH /users/me em 03; TST-070 a TST-085; HOL-001 a HOL-005). Só lei federal (sem Carnaval/Corpus Christi); sem lembretes por padrão.
 
+- 2026-12-10: idiomas pt-BR, en e nl (RN030 em 01; V9 em 02; 03; TST-090 a TST-103; I18N-001 a I18N-005). Escolha por conta (visitante local), detecção pelo navegador com `en` como reserva, tudo traduzido exceto páginas legais. Falta: revisão das traduções en e nl por falante nativo antes do lançamento público.
+
 ## Decisões a confirmar (propostas pelo autor da especificação)
 1. React, Vite, TypeScript e Dexie no frontend.
 2. Brevo ou Resend para e-mail.

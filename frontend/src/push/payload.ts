@@ -1,9 +1,13 @@
+import { isLanguage, type Language } from '../i18n/languages';
+
 /** Payload do Web Push: { title, body, url, tag }. Usado pelo service worker; sem dependências do DOM. */
 export interface PushPayload {
   title: string;
   body: string;
   url: string;
   tag?: string;
+  /** Idioma enviado pelo backend (RN030); ausente se não veio ou é desconhecido. */
+  lang?: Language;
 }
 
 /** Só caminhos da própria origem; qualquer outra coisa abre a raiz. */
@@ -31,6 +35,7 @@ export function parsePayload(text: string | undefined, origin: string, fallbackT
     body: str(raw.body) ?? '',
     url: safeUrl(raw.url, origin),
     tag: str(raw.tag),
+    lang: isLanguage(raw.lang) ? raw.lang : undefined,
   };
 }
 

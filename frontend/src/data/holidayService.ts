@@ -1,10 +1,11 @@
 import { api } from '../api/endpoints';
-import { holidayCounterId, planHolidayCounters, todayInZone } from '../domain/holidays';
+import { holidayCounterId, holidayName, isDefaultHolidayName, planHolidayCounters, todayInZone } from '../domain/holidays';
+import { getLanguage, type Language } from '../i18n';
 import { requestSync } from '../sync/engine';
 import { getMeta, setMeta } from '../sync/meta';
 import { getState } from '../sync/store';
 import { db } from './db';
-import { createCounter, deleteCounter, deviceTimezone } from './repo';
+import { createCounter, deleteCounter, deviceTimezone, updateCounter } from './repo';
 
 /** RN029: feriados nacionais como contadores. Atualização local e idempotente. */
 
@@ -92,6 +93,7 @@ async function doRefresh(now: Date): Promise<void> {
     now,
     timeZone,
     enabled: prefs.enabled,
+    lang: getLanguage(),
     dismissed: prefs.dismissed,
     existing: existing.map((c) => ({ holidayKey: c.holidayKey!, targetDate: c.targetDate ?? '' })),
   });
@@ -114,6 +116,20 @@ async function doRefresh(now: Date): Promise<void> {
   await writeLocalPrefs({ enabled: prefs.enabled, dismissed: pruned });
   await setMeta(META_HOLIDAYS_MONTH, month);
   if (userId && !sameSet(pruned, prefs.dismissed)) void api.setHolidayPrefs({ holidaysDismissed: pruned }).catch(() => {});
+}
+
+/**
+ * RN030: renomeia os contadores de feriado cujo nome ainda é o padrão (em qualquer idioma) para o idioma novo.
+ * Nome editado pelo usuário é preservado. A edição sincroniza como qualquer outra.
+ */
+export function renameHolidayCounters(lang: Language, now = new Date()): Promise<void> {
+  return serial(async () => {
+    for (const c of await holidayCounters()) {
+      const slug = c.holidayKey!.split(':')[1];
+      const target = holidayName(slug, lang);
+      if (c.name !== target && isDefaultHolidayName(slug, c.name)) await updateCounter(c.id, { name: target }, now);
+    }
+  });
 }
 
 /** Liga/desliga. Logado exige a conta (PATCH); falha propaga e nada muda. */

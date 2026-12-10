@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { t } from '../i18n/pt-BR';
+import { useI18n } from '../i18n';
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -21,6 +21,7 @@ function isStandalone(): boolean {
 
 /** Convite para instalar o PWA: botão nativo no Android/desktop (Chrome) e instrução manual no iPhone (Safari). */
 export function InstallBanner() {
+  const { t } = useI18n();
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
   const [hidden, setHidden] = useState(() => dismissed() || isStandalone());
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api } from '../api/endpoints';
-import { a, apiErrorMessage } from '../i18n/account-pt-BR';
+import { useI18n } from '../i18n';
 import { refreshUser } from '../sync/session';
 
 /** Página aberta pelo link do e-mail de verificação (/verify-email?token=...). */
 export function VerifyEmailPage({ token, onDone }: { token: string; onDone: () => void }) {
+  const { a, apiErrorMessage } = useI18n();
   const [state, setState] = useState<'working' | 'ok' | 'error'>('working');
   const [error, setError] = useState('');
 
@@ -45,6 +46,7 @@ export function VerifyEmailPage({ token, onDone }: { token: string; onDone: () =
 
 /** Página aberta pelo link de recuperação de senha (/reset-password?token=...). */
 export function ResetPasswordPage({ token, onDone }: { token: string; onDone: () => void }) {
+  const { a, apiErrorMessage } = useI18n();
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);

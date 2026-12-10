@@ -44,14 +44,14 @@ public class TestInfra {
     }
 
     public static class CapturingMailSender implements MailSender {
-        public record Mail(String kind, String to, String link) {
+        public record Mail(String kind, String to, String link, String lang) {
             public String token() { return link.substring(link.indexOf("token=") + 6); }
         }
 
         private final List<Mail> sent = new CopyOnWriteArrayList<>();
 
-        @Override public void sendVerification(String to, String link) { sent.add(new Mail("VERIFICATION", to, link)); }
-        @Override public void sendPasswordReset(String to, String link) { sent.add(new Mail("RESET", to, link)); }
+        @Override public void sendVerification(String to, String link, String lang) { sent.add(new Mail("VERIFICATION", to, link, lang)); }
+        @Override public void sendPasswordReset(String to, String link, String lang) { sent.add(new Mail("RESET", to, link, lang)); }
 
         public Mail last(String kind, String to) {
             List<Mail> matches = new ArrayList<>(sent.stream().filter(m -> m.kind().equals(kind) && m.to().equals(to)).toList());

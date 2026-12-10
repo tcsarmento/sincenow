@@ -3,6 +3,8 @@ import { api, type SessionUser } from '../api/endpoints';
 import { db } from '../data/db';
 import { META_SYNC_USER, getMeta, setMeta } from './meta';
 import { rebuildQueueFromLocal } from './queue';
+import { adoptLanguageForNewAccount, applyAccountLanguage } from '../data/languageService';
+import { getLanguage } from '../i18n';
 import { adoptAccountScope, discardHolidayCounters, refreshHolidays } from '../data/holidayService';
 import { requestSync } from './engine';
 import { getState, replaceSession, setState } from './store';
@@ -49,7 +51,7 @@ export async function initSession(): Promise<void> {
   if (!hint) return toGuest();
   try {
     const me = await api.me();
-    await establish({ id: me.id, email: me.email, emailVerified: me.emailVerified });
+    await establish({ id: me.id, email: me.email, emailVerified: me.emailVerified }, 'resume', me.language);
   } catch (e) {
     if (e instanceof NetworkError) {
       // Sem internet: segue como a última conta conhecida; a sincronização espera a rede voltar.
@@ -64,11 +66,14 @@ export async function initSession(): Promise<void> {
 
 type EstablishKind = 'resume' | 'login' | 'register';
 
-async function establish(user: SessionUser, kind: EstablishKind = 'resume'): Promise<void> {
+async function establish(user: SessionUser, kind: EstablishKind = 'resume', language?: unknown): Promise<void> {
   writeHint(user);
   replaceSession({ status: 'authenticated', user });
   // RN029: contadores de feriado de outro escopo (visitante) não migram; são recriados com o escopo da conta.
   await adoptAccountScope(user.id, { adoptLocal: kind === 'register', resetCache: kind === 'login' });
+  // RN030: conta nova adota o idioma em uso; conta existente (login/retomada) vale o da conta.
+  if (kind === 'register') await adoptLanguageForNewAccount();
+  else await applyAccountLanguage(language, { discardPending: kind === 'login' }).catch(() => {});
   await evaluateConsent(user);
   void requestSync();
   void refreshHolidays();
@@ -108,11 +113,14 @@ export async function acceptSyncConsent(): Promise<void> {
 }
 
 export async function login(email: string, password: string): Promise<void> {
-  await establish(await api.login(email, password), 'login');
+  const user = await api.login(email, password);
+  let language: unknown = (user as { language?: unknown }).language;
+  if (language === undefined) language = await api.me().then((m) => m.language, () => undefined);
+  await establish(user, 'login', language);
 }
 
 export async function register(email: string, password: string): Promise<void> {
-  await establish(await api.register(email, password), 'register');
+  await establish(await api.register(email, password, getLanguage()), 'register');
 }
 
 /** Sai da conta e mantém os dados locais (PWA-014). */
@@ -145,6 +153,7 @@ export async function refreshUser(): Promise<void> {
   try {
     const me = await api.me();
     const user = { id: me.id, email: me.email, emailVerified: me.emailVerified };
+    await applyAccountLanguage(me.language).catch(() => {});
     writeHint(user);
     setState({ session: { user }, sync: { phase: 'idle' } });
     void requestSync();

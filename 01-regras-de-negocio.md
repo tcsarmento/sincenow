@@ -119,6 +119,16 @@ Backups e logs por no máximo 30 dias. A política de privacidade informa que da
 - Opção por conta: logado, `users.holidays_enabled` e `users.holidays_dismissed` valem para todos os dispositivos; visitante guarda só local. Id do contador determinístico (UUIDv5 de `escopo:holidayKey`, escopo = id do usuário) e índice único (`user_id`, `holiday_key`) evitam duplicatas entre dispositivos. Ao criar conta, os de feriado do visitante são descartados e recriados com o escopo da conta.
 - Sem lembretes por padrão; o usuário pode adicionar regras RN028 manualmente. Remover o contador apaga as regras (CASCADE).
 
+## RN030 — Idiomas (pt-BR, en, nl)
+- Idiomas: `pt-BR`, `en`, `nl`. O usuário escolhe; troca vale na hora, sem recarregar.
+- Idioma inicial (sem escolha): idioma do navegador (`navigator.languages`): `pt*` → pt-BR, `en*` → en, `nl*` → nl; qualquer outro → `en`.
+- Escolha por conta: logado, `users.language` vale em todos os dispositivos; visitante guarda só local. Ao criar conta, o idioma em uso do visitante vira o da conta e vai no cadastro (e-mail de verificação já sai nele). Ao entrar em conta existente, vale o da conta.
+- Escopo: interface, nomes dos feriados, textos de push (individual, agrupado e genérico), e-mails de verificação e recuperação de senha, formato de data/hora/número pelo idioma. Fora: páginas legais (entram quando os textos jurídicos existirem).
+- Seletor na tela Conta (também para visitante) e na tela de login/cadastro, com cada idioma no próprio nome: Português, English, Nederlands.
+- Feriados: ao trocar de idioma, contadores HOLIDAY cujo nome ainda é o nome padrão (em qualquer dos 3 idiomas) são renomeados para o novo idioma; nome editado pelo usuário é preservado. A renomeação sincroniza como edição comum, então o backend (push) já vê o nome certo.
+- Textos pelo backend (e-mail e push) usam `users.language`. Contas existentes recebem `pt-BR` na migração, para não mudar o que já recebem; no cadastro, idioma ausente vira `en` e idioma inválido é 400.
+- `<html lang>` e o `lang` das notificações do service worker acompanham o idioma. Traduções de en e nl devem ter revisão de falante nativo antes do lançamento público.
+
 ## Decisões complementares
 - Data futura: proibida em CONTINUOUS e RESETTABLE; em TARGET a data-alvo manda.
 - Fuso imutável no MVP.

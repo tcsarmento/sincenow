@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../api/endpoints';
-import { a, apiErrorMessage } from '../i18n/account-pt-BR';
+import { useI18n } from '../i18n';
 import { login, register } from '../sync/session';
+import { LanguageSelect } from './LanguageSelect';
 
 type Mode = 'login' | 'register' | 'forgot';
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function AuthScreen({ onDone, onCancel }: Props) {
+  const { a, t, apiErrorMessage } = useI18n();
   const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -65,6 +67,8 @@ export function AuthScreen({ onDone, onCancel }: Props) {
         </label>
       )}
 
+      <LanguageSelect />
+
       {error && (
         <p className="errors" role="alert">
           {error}
@@ -74,7 +78,7 @@ export function AuthScreen({ onDone, onCancel }: Props) {
 
       <div className="actions">
         <button type="button" className="secondary" onClick={onCancel}>
-          Voltar
+          {t.back}
         </button>
         <button type="submit" disabled={busy}>
           {busy ? a.working : mode === 'forgot' ? a.sendLink : title}

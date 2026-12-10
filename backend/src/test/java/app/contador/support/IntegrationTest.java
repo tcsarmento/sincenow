@@ -52,7 +52,7 @@ public abstract class IntegrationTest {
     /** Cadastra e confirma o e-mail; devolve o cliente já autenticado. */
     protected ApiClient verifiedUser(String email) throws Exception {
         ApiClient c = client();
-        c.post("/api/v1/auth/register", Map.of("email", email, "password", PASSWORD)).andExpect(status().isCreated());
+        c.post("/api/v1/auth/register", Map.of("email", email, "password", PASSWORD, "language", "pt-BR")).andExpect(status().isCreated());
         c.post("/api/v1/auth/verify-email", Map.of("token", mail.last("VERIFICATION", email).token())).andExpect(status().isNoContent());
         return c;
     }

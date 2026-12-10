@@ -8,6 +8,7 @@ import app.contador.counter.CounterDtos.AuditDto;
 import app.contador.counter.CounterDtos.CounterDto;
 import app.contador.counter.CounterDtos.EventDto;
 import app.contador.counter.CounterService;
+import app.contador.i18n.Messages;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Instant;
 import java.util.List;
@@ -19,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/users/me")
 public class UserController {
     public record MeDto(String id, String email, boolean emailVerified, Instant createdAt,
-                    boolean genericPushText, boolean holidaysEnabled, List<String> holidaysDismissed) {}
+                    boolean genericPushText, boolean holidaysEnabled, List<String> holidaysDismissed, String language) {}
 
     public record ExportedCounter(CounterDto counter, List<EventDto> events, List<AuditDto> audit) {}
 
@@ -51,13 +52,17 @@ public class UserController {
     @PatchMapping
     MeDto update(@AuthenticationPrincipal AuthUser user, @RequestBody com.fasterxml.jackson.databind.JsonNode body) {
         if (body == null || !body.isObject()) throw ApiException.validation("BODY_INVALID");
-        if (!body.has("genericPushText") && !body.has("holidaysEnabled") && !body.has("holidaysDismissed"))
+        if (!body.has("genericPushText") && !body.has("holidaysEnabled") && !body.has("holidaysDismissed")
+                && !body.has("language"))
             throw ApiException.validation("BODY_INVALID");
         var gen = body.get("genericPushText");
         var en = body.get("holidaysEnabled");
         var dis = body.get("holidaysDismissed");
         if (body.has("genericPushText") && (gen == null || !gen.isBoolean())) throw ApiException.validation("GENERIC_PUSH_TEXT_INVALID");
         if (body.has("holidaysEnabled") && (en == null || !en.isBoolean())) throw ApiException.validation("HOLIDAYS_ENABLED_INVALID");
+        var lang = body.get("language");
+        if (body.has("language") && (lang == null || !lang.isTextual() || !Messages.isSupported(lang.textValue())))
+            throw ApiException.validation("INVALID_LANGUAGE");
         List<String> keys = null;
         if (body.has("holidaysDismissed")) {
             if (dis == null || !dis.isArray() || dis.size() > 20) throw ApiException.validation("HOLIDAYS_DISMISSED_INVALID");
@@ -68,6 +73,7 @@ public class UserController {
             }
         }
         var now = clock.instant();
+        if (lang != null) users.updateLanguage(user.id(), lang.textValue(), now);
         if (gen != null) users.updateGenericPushText(user.id(), gen.booleanValue(), now);
         if (en != null || keys != null) {
             String json;
@@ -112,6 +118,6 @@ public class UserController {
     private MeDto meDto(AuthUser user) {
         var row = users.findById(user.id()).orElseThrow(ApiException::notFound);
         return new MeDto(row.id().toString(), row.email(), row.verified(), row.createdAt(), row.genericPushText(),
-                row.holidaysEnabled(), parseKeys(row.holidaysDismissed()));
+                row.holidaysEnabled(), parseKeys(row.holidaysDismissed()), row.language());
     }
 }

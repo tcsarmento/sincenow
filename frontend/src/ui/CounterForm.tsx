@@ -2,21 +2,12 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { changeStartDate, createCounter, deviceTimezone, todayIn, updateCounter } from '../data/repo';
 import type { ReminderRule } from '../domain/reminders';
 import type { Counter, CounterType } from '../domain/types';
-import { ValidationError } from '../domain/validation';
-import { errorMessage, t, typeLabels } from '../i18n/pt-BR';
-import { r } from '../i18n/reminders-pt-BR';
+import { ValidationError, type ValidationCode } from '../domain/validation';
+import { useI18n } from '../i18n';
 import { applyDraftReminders } from '../push/apply';
 import { RemindersEditor } from './RemindersEditor';
 
 export const COLORS = ['#4f46e5', '#0d9488', '#e11d48', '#f59e0b', '#8b5cf6', '#0ea5e9'];
-const COLOR_NAMES: Record<string, string> = {
-  '#4f46e5': 'Índigo',
-  '#0d9488': 'Verde-água',
-  '#e11d48': 'Rosa',
-  '#f59e0b': 'Âmbar',
-  '#8b5cf6': 'Violeta',
-  '#0ea5e9': 'Azul-céu',
-};
 
 function allTimezones(): string[] {
   const zones = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone');
@@ -32,6 +23,7 @@ interface Props {
 }
 
 export function CounterForm({ counter, onDone, onCancel, onSignUp }: Props) {
+  const { t, r, typeLabels, errorMessage } = useI18n();
   const editing = !!counter;
   const holidayLocked = counter?.source === 'HOLIDAY';
   const zones = useMemo(allTimezones, []);
@@ -45,7 +37,7 @@ export function CounterForm({ counter, onDone, onCancel, onSignUp }: Props) {
   const [targetDate, setTargetDate] = useState(counter?.targetDate ?? '');
   const [color, setColor] = useState(counter?.color ?? COLORS[0]);
   const [favorite, setFavorite] = useState(counter?.favorite ?? false);
-  const [errors, setErrors] = useState<string[]>([]);
+  const [errors, setErrors] = useState<ValidationCode[]>([]);
   const [drafts, setDrafts] = useState<ReminderRule[]>([]);
 
   async function submit(e: FormEvent) {
@@ -76,7 +68,7 @@ export function CounterForm({ counter, onDone, onCancel, onSignUp }: Props) {
         onDone(created.id, ok ? undefined : r.postCreateFailed);
       }
     } catch (err) {
-      if (err instanceof ValidationError) setErrors(err.codes.map(errorMessage));
+      if (err instanceof ValidationError) setErrors(err.codes);
       else throw err;
     }
   }
@@ -143,7 +135,7 @@ export function CounterForm({ counter, onDone, onCancel, onSignUp }: Props) {
               key={c}
               className={c === color ? 'swatch selected' : 'swatch'}
               style={{ background: c }}
-              aria-label={COLOR_NAMES[c] ?? c}
+              aria-label={t.colorNames[c] ?? c}
               aria-pressed={c === color}
               onClick={() => setColor(c)}
             />
@@ -167,8 +159,8 @@ export function CounterForm({ counter, onDone, onCancel, onSignUp }: Props) {
 
       {errors.length > 0 && (
         <ul className="errors" role="alert">
-          {errors.map((m) => (
-            <li key={m}>{m}</li>
+          {errors.map((code) => (
+            <li key={code}>{errorMessage(code)}</li>
           ))}
         </ul>
       )}

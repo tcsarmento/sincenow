@@ -1,6 +1,7 @@
 package app.contador.auth;
 
 import app.contador.config.AppProperties;
+import app.contador.i18n.Messages;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -23,17 +24,13 @@ public class SmtpMailSender implements MailSender {
     }
 
     @Override
-    public void sendVerification(String to, String link) {
-        send(to, "Confirme seu e-mail",
-                "Olá!\n\nPara confirmar seu e-mail e ativar a sincronização, abra o link abaixo (vale por 24 horas):\n\n"
-                        + link + "\n\nSe você não criou uma conta, ignore esta mensagem.");
+    public void sendVerification(String to, String link, String lang) {
+        send(to, Messages.get(lang, "mail.verification.subject"), Messages.get(lang, "mail.verification.body", link));
     }
 
     @Override
-    public void sendPasswordReset(String to, String link) {
-        send(to, "Recuperação de senha",
-                "Olá!\n\nPara criar uma nova senha, abra o link abaixo (vale por 1 hora):\n\n"
-                        + link + "\n\nSe você não pediu a recuperação, ignore esta mensagem; sua senha continua a mesma.");
+    public void sendPasswordReset(String to, String link, String lang) {
+        send(to, Messages.get(lang, "mail.reset.subject"), Messages.get(lang, "mail.reset.body", link));
     }
 
     private void send(String to, String subject, String text) {

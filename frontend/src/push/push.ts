@@ -85,8 +85,8 @@ export async function listDevices(): Promise<PushDevice[]> {
 }
 
 /** Nome legível do aparelho a partir do User-Agent. */
-export function deviceLabel(ua?: string): string {
-  if (!ua) return 'Aparelho';
+export function deviceLabel(ua?: string, unknown = 'Aparelho'): string {
+  if (!ua) return unknown;
   const os = /iphone|ipad|ipod/i.test(ua)
     ? 'iPhone/iPad'
     : /android/i.test(ua)
@@ -97,7 +97,7 @@ export function deviceLabel(ua?: string): string {
           ? 'Mac'
           : /linux/i.test(ua)
             ? 'Linux'
-            : 'Aparelho';
+            : unknown;
   const browser = /edg\//i.test(ua)
     ? 'Edge'
     : /firefox/i.test(ua)

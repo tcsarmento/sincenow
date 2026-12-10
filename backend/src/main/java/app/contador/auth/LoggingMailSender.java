@@ -15,12 +15,12 @@ public class LoggingMailSender implements MailSender {
     private static final Logger log = LoggerFactory.getLogger(LoggingMailSender.class);
 
     @Override
-    public void sendVerification(String to, String link) {
+    public void sendVerification(String to, String link, String lang) {
         log.info("[DEV MAIL] Link de verificação: {}", link);
     }
 
     @Override
-    public void sendPasswordReset(String to, String link) {
+    public void sendPasswordReset(String to, String link, String lang) {
         log.info("[DEV MAIL] Link de recuperação de senha: {}", link);
     }
 }

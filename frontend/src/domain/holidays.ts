@@ -1,3 +1,6 @@
+import { DICTIONARIES } from '../i18n/dictionaries';
+import { LANGUAGES, type Language } from '../i18n/languages';
+
 /** RN029: feriados nacionais como contadores. Funções puras; datas como string YYYY-MM-DD. */
 
 export interface Holiday {
@@ -38,21 +41,29 @@ function goodFriday(year: number): string {
   return ymd(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
 }
 
-export function holidaysOfYear(year: number): Holiday[] {
-  const raw: [string, string, string][] = [
-    ['CONFRATERNIZACAO', 'Confraternização Universal', ymd(year, 1, 1)],
-    ['SEXTA_SANTA', 'Sexta-feira Santa', goodFriday(year)],
-    ['TIRADENTES', 'Tiradentes', ymd(year, 4, 21)],
-    ['TRABALHO', 'Dia do Trabalho', ymd(year, 5, 1)],
-    ['INDEPENDENCIA', 'Independência do Brasil', ymd(year, 9, 7)],
-    ['APARECIDA', 'Nossa Senhora Aparecida', ymd(year, 10, 12)],
-    ['FINADOS', 'Finados', ymd(year, 11, 2)],
-    ['REPUBLICA', 'Proclamação da República', ymd(year, 11, 15)],
-    ['NATAL', 'Natal', ymd(year, 12, 25)],
+/** Nome do feriado no idioma (RN030). */
+export const holidayName = (slug: string, lang: Language): string =>
+  (DICTIONARIES[lang].h.names as Record<string, string>)[slug] ?? slug;
+
+/** O nome ainda é o padrão do feriado em algum dos idiomas (não foi editado pelo usuário)? */
+export const isDefaultHolidayName = (slug: string, name: string): boolean =>
+  LANGUAGES.some((l) => holidayName(slug, l) === name);
+
+export function holidaysOfYear(year: number, lang: Language = 'pt-BR'): Holiday[] {
+  const raw: [string, string][] = [
+    ['CONFRATERNIZACAO', ymd(year, 1, 1)],
+    ['SEXTA_SANTA', goodFriday(year)],
+    ['TIRADENTES', ymd(year, 4, 21)],
+    ['TRABALHO', ymd(year, 5, 1)],
+    ['INDEPENDENCIA', ymd(year, 9, 7)],
+    ['APARECIDA', ymd(year, 10, 12)],
+    ['FINADOS', ymd(year, 11, 2)],
+    ['REPUBLICA', ymd(year, 11, 15)],
+    ['NATAL', ymd(year, 12, 25)],
   ];
-  if (year >= 2024) raw.push(['CONSCIENCIA_NEGRA', 'Dia da Consciência Negra', ymd(year, 11, 20)]);
+  if (year >= 2024) raw.push(['CONSCIENCIA_NEGRA', ymd(year, 11, 20)]);
   return raw
-    .map(([slug, name, date]) => ({ key: `${date}:${slug}`, slug, name, date }))
+    .map(([slug, date]) => ({ key: `${date}:${slug}`, slug, name: holidayName(slug, lang), date }))
     .sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0));
 }
 
@@ -69,6 +80,8 @@ export interface HolidayPlanInput {
   existing: { holidayKey: string; targetDate: string }[];
   dismissed: string[];
   enabled: boolean;
+  /** Idioma dos nomes dos contadores a criar (padrão pt-BR). */
+  lang?: Language;
 }
 
 export function planHolidayCounters(i: HolidayPlanInput): { toCreate: Holiday[]; toRemove: string[] } {
@@ -78,7 +91,7 @@ export function planHolidayCounters(i: HolidayPlanInput): { toCreate: Holiday[];
   const have = new Set(i.existing.map((e) => e.holidayKey));
   const dismissed = new Set(i.dismissed);
   const month = today.slice(0, 7);
-  const toCreate = holidaysOfYear(Number(today.slice(0, 4))).filter(
+  const toCreate = holidaysOfYear(Number(today.slice(0, 4)), i.lang).filter(
     (h) => h.date.startsWith(month) && h.date >= today && !have.has(h.key) && !dismissed.has(h.key),
   );
   return { toCreate, toRemove };

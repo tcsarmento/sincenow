@@ -17,7 +17,7 @@ import {
   type ReminderRule,
 } from '../domain/reminders';
 import type { Counter, CounterType } from '../domain/types';
-import { r, reminderErrorMessage, ruleLabel } from '../i18n/reminders-pt-BR';
+import { useI18n } from '../i18n';
 import { useAppState } from '../sync/store';
 
 interface Props {
@@ -32,6 +32,7 @@ interface Props {
 const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 
 export function RemindersEditor({ type, counter, drafts = [], onDraftsChange, onSignUp }: Props) {
+  const { r } = useI18n();
   const { session } = useAppState();
   const verified = session.status === 'authenticated' && !!session.user?.emailVerified;
 
@@ -77,6 +78,7 @@ function Editor({
   drafts: ReminderRule[];
   onDraftsChange?: (rules: ReminderRule[]) => void;
 }) {
+  const { r, reminderErrorMessage, ruleLabel } = useI18n();
   const serverMode = !!counterId;
   const [serverRules, setServerRules] = useState<ReminderRule[]>([]);
   const [loading, setLoading] = useState(serverMode);
@@ -105,7 +107,7 @@ function Editor({
     } finally {
       setLoading(false);
     }
-  }, [counterId]);
+  }, [counterId, r.offline, reminderErrorMessage]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -291,7 +293,7 @@ function Editor({
                       disabled={busy || full}
                       onClick={() => submitValue('MILESTONE', n)}
                     >
-                      {n} dias
+                      {r.milestoneButton(n)}
                     </button>
                   ))}
                 </div>

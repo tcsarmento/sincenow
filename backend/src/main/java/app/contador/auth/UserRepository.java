@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class UserRepository {
     public record UserRow(UUID id, String email, String passwordHash, Instant emailVerifiedAt, Instant createdAt,
-                          boolean genericPushText, boolean holidaysEnabled, String holidaysDismissed) {
+                          boolean genericPushText, boolean holidaysEnabled, String holidaysDismissed, String language) {
         public boolean verified() { return emailVerifiedAt != null; }
     }
 
@@ -23,20 +23,20 @@ public class UserRepository {
     }
 
     private static final String COLS = "id, email, password_hash, email_verified_at, created_at, generic_push_text, "
-            + "holidays_enabled, holidays_dismissed::text AS holidays_dismissed";
+            + "holidays_enabled, holidays_dismissed::text AS holidays_dismissed, language";
 
     private static UserRow map(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
         return new UserRow(rs.getObject("id", UUID.class), rs.getString("email"), rs.getString("password_hash"),
                 instant(rs, "email_verified_at"), instant(rs, "created_at"),
                 rs.getBoolean("generic_push_text"), rs.getBoolean("holidays_enabled"),
-                rs.getString("holidays_dismissed"));
+                rs.getString("holidays_dismissed"), rs.getString("language"));
     }
 
-    public boolean insert(UUID id, String email, String hash, Instant now) {
+    public boolean insert(UUID id, String email, String hash, String language, Instant now) {
         return jdbc.sql("""
-                INSERT INTO users (id, email, password_hash, created_at, updated_at)
-                VALUES (:id, :email, :hash, :now, :now) ON CONFLICT (email) DO NOTHING""")
-                .param("id", id).param("email", email).param("hash", hash).param("now", ts(now))
+                INSERT INTO users (id, email, password_hash, language, created_at, updated_at)
+                VALUES (:id, :email, :hash, :lang, :now, :now) ON CONFLICT (email) DO NOTHING""")
+                .param("id", id).param("email", email).param("hash", hash).param("lang", language).param("now", ts(now))
                 .update() == 1;
     }
 
@@ -63,6 +63,11 @@ public class UserRepository {
     public void updateGenericPushText(UUID id, boolean value, Instant now) {
         jdbc.sql("UPDATE users SET generic_push_text = :v, updated_at = :now WHERE id = :id")
                 .param("id", id).param("v", value).param("now", ts(now)).update();
+    }
+
+    public void updateLanguage(UUID id, String language, Instant now) {
+        jdbc.sql("UPDATE users SET language = :l, updated_at = :now WHERE id = :id")
+                .param("id", id).param("l", language).param("now", ts(now)).update();
     }
 
     public void updateHolidays(UUID id, Boolean enabled, String dismissedJson, Instant now) {

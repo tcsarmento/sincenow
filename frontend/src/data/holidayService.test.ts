@@ -11,6 +11,7 @@ vi.mock('../api/endpoints', () => ({
 vi.mock('../sync/engine', () => ({ requestSync: async () => {} }));
 
 import { holidayCounterId } from '../domain/holidays';
+import { setLanguage } from '../i18n';
 import { replaceSession } from '../sync/store';
 import { db } from './db';
 import {
@@ -30,6 +31,7 @@ beforeEach(async () => {
   vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone: SP } as Intl.ResolvedDateTimeFormatOptions);
   await Promise.all([db.counters.clear(), db.events.clear(), db.audit.clear(), db.queue.clear(), db.meta.clear()]);
   replaceSession({ status: 'guest' });
+  setLanguage('pt-BR');
   me.value = { holidaysEnabled: false, holidaysDismissed: [] };
   patch.mockClear();
 });

@@ -2,13 +2,14 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { api } from '../api/endpoints';
 import { db } from '../data/db';
-import { a, apiErrorMessage, conflictText } from '../i18n/account-pt-BR';
+import { useI18n } from '../i18n';
 import { conflictKind, resolveConflict, type Resolution } from '../sync/conflicts';
 import { requestSync } from '../sync/engine';
 import { acceptSyncConsent, deleteAccount, logout } from '../sync/session';
 import { useAppState } from '../sync/store';
 import type { QueueOp } from '../sync/types';
 import { HolidaySettings } from './HolidaySettings';
+import { LanguageSelect } from './LanguageSelect';
 import { PushSettings } from './PushSettings';
 
 interface Props {
@@ -16,23 +17,23 @@ interface Props {
   onSignIn: () => void;
 }
 
-const CHOICES: Record<ReturnType<typeof conflictKind>, { label: string; resolution: Resolution }[]> = {
-  VERSION: [
-    { label: a.conflictMine, resolution: 'mine' },
-    { label: a.conflictServer, resolution: 'server' },
-  ],
-  EVENT: [
-    { label: a.conflictNow, resolution: 'now' },
-    { label: a.conflictDiscard, resolution: 'discard' },
-  ],
-  CREATE: [{ label: a.conflictDeleteLocal, resolution: 'delete-local' }],
-  OTHER: [
-    { label: a.conflictRecreate, resolution: 'recreate' },
-    { label: a.conflictServer, resolution: 'server' },
-  ],
-};
-
 export function AccountScreen({ onBack, onSignIn }: Props) {
+  const { a, t, apiErrorMessage, conflictText, formatDateTime } = useI18n();
+  const CHOICES: Record<ReturnType<typeof conflictKind>, { label: string; resolution: Resolution }[]> = {
+    VERSION: [
+      { label: a.conflictMine, resolution: 'mine' },
+      { label: a.conflictServer, resolution: 'server' },
+    ],
+    EVENT: [
+      { label: a.conflictNow, resolution: 'now' },
+      { label: a.conflictDiscard, resolution: 'discard' },
+    ],
+    CREATE: [{ label: a.conflictDeleteLocal, resolution: 'delete-local' }],
+    OTHER: [
+      { label: a.conflictRecreate, resolution: 'recreate' },
+      { label: a.conflictServer, resolution: 'server' },
+    ],
+  };
   const { session, sync } = useAppState();
   const ops = useLiveQuery(() => db.queue.toArray()) ?? [];
   const counters = useLiveQuery(() => db.counters.toArray()) ?? [];
@@ -64,7 +65,7 @@ export function AccountScreen({ onBack, onSignIn }: Props) {
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'meus-dados.json';
+    link.download = a.exportFileName;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -73,13 +74,15 @@ export function AccountScreen({ onBack, onSignIn }: Props) {
     return (
       <section className="panel">
         <button className="link" onClick={onBack}>
-          ← Voltar
+          ← {t.back}
         </button>
         <h2>{a.guestTitle}</h2>
         <p className="muted">{a.guestText}</p>
         <button onClick={onSignIn}>
           {a.signIn} / {a.signUp}
         </button>
+        <hr />
+        <LanguageSelect showHint />
         <hr />
         <HolidaySettings />
       </section>
@@ -91,7 +94,7 @@ export function AccountScreen({ onBack, onSignIn }: Props) {
   return (
     <section className="panel">
       <button className="link" onClick={onBack}>
-        ← Voltar
+        ← {t.back}
       </button>
       <h2>{a.account}</h2>
       <p>
@@ -144,8 +147,8 @@ export function AccountScreen({ onBack, onSignIn }: Props) {
       )}
 
       <p className="muted">
-        {sync.lastSyncAt ? a.lastSync(new Date(sync.lastSyncAt).toLocaleString('pt-BR')) : a.neverSynced}
-        {pending > 0 && ` · ${pending} pendente${pending === 1 ? '' : 's'}`}
+        {sync.lastSyncAt ? a.lastSync(formatDateTime(sync.lastSyncAt)) : a.neverSynced}
+        {pending > 0 && ` · ${a.pendingCount(pending)}`}
       </p>
       <div className="actions">
         <button className="secondary" disabled={busy} onClick={() => run(requestSync)}>
@@ -163,6 +166,8 @@ export function AccountScreen({ onBack, onSignIn }: Props) {
         </p>
       )}
 
+      <hr />
+      <LanguageSelect showHint />
       <hr />
       <HolidaySettings />
 
@@ -191,7 +196,7 @@ export function AccountScreen({ onBack, onSignIn }: Props) {
           </ul>
           <div className="actions">
             <button className="secondary" onClick={() => setConfirmDelete(false)}>
-              Cancelar
+              {t.cancel}
             </button>
             <button
               className="danger"

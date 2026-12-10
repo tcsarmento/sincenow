@@ -31,8 +31,8 @@ export interface SyncResponse {
 
 export const api = {
   // --- conta ---
-  register: (email: string, password: string) =>
-    request<SessionUser>('POST', '/auth/register', { email, password }),
+  register: (email: string, password: string, language?: string) =>
+    request<SessionUser>('POST', '/auth/register', { email, password, ...(language && { language }) }),
   login: (email: string, password: string) => request<SessionUser>('POST', '/auth/login', { email, password }),
   logout: () => request<void>('POST', '/auth/logout'),
   forgotPassword: (email: string) => request<void>('POST', '/auth/forgot-password', { email }),
@@ -47,10 +47,12 @@ export const api = {
         genericPushText?: boolean;
         holidaysEnabled?: boolean;
         holidaysDismissed?: string[];
+        language?: string;
       }
     >('GET', '/users/me'),
   setHolidayPrefs: (prefs: { holidaysEnabled?: boolean; holidaysDismissed?: string[] }) =>
     request<unknown>('PATCH', '/users/me', prefs),
+  setLanguage: (language: string) => request<unknown>('PATCH', '/users/me', { language }),
   setGenericPushText: (genericPushText: boolean) =>
     request<unknown>('PATCH', '/users/me', { genericPushText }),
   exportData: () => request<unknown>('GET', '/users/me/export'),

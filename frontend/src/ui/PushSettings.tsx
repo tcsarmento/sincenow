@@ -9,12 +9,13 @@ import {
   removeDevice,
   thisDeviceId,
 } from '../push/push';
-import { p, reminderErrorMessage } from '../i18n/reminders-pt-BR';
+import { useI18n } from '../i18n';
 
 const offline = () => navigator.onLine === false;
 
 /** Notificações da conta: ativar neste aparelho, lista de aparelhos e texto genérico. Só para conta verificada. */
 export function PushSettings() {
+  const { p, r, reminderErrorMessage, formatShortDate } = useI18n();
   const support = pushSupport();
   const [devices, setDevices] = useState<PushDevice[]>([]);
   const [generic, setGeneric] = useState(false);
@@ -30,7 +31,7 @@ export function PushSettings() {
     } catch (e) {
       setError(offline() ? p.offline : reminderErrorMessage(e));
     }
-  }, []);
+  }, [p.offline, reminderErrorMessage]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -94,13 +95,13 @@ export function PushSettings() {
       ) : (
         <ul className="rules">
           {devices.map((d) => {
-            const name = deviceLabel(d.userAgent);
+            const name = deviceLabel(d.userAgent, p.unknownDevice);
             return (
               <li key={d.id}>
                 <span>
                   {name}
                   {d.id === mine && ` (${p.thisDevice})`}
-                  <small className="muted"> · {p.since(new Date(d.createdAt).toLocaleDateString('pt-BR'))}</small>
+                  <small className="muted"> · {p.since(formatShortDate(d.createdAt))}</small>
                 </span>
                 <button
                   className="secondary danger-text"
@@ -111,7 +112,7 @@ export function PushSettings() {
                     await load();
                   })}
                 >
-                  Remover
+                  {r.remove}
                 </button>
               </li>
             );

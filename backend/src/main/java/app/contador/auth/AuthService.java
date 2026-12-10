@@ -5,6 +5,7 @@ import app.contador.auth.UserRepository.UserRow;
 import app.contador.common.ApiException;
 import app.contador.common.RateLimiter;
 import app.contador.config.AppProperties;
+import app.contador.i18n.Messages;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -56,15 +57,18 @@ public class AuthService {
     }
 
     @Transactional
-    public Session register(String rawEmail, String password, String ip) {
+    public Session register(String rawEmail, String password, String rawLanguage, String ip) {
         limiter.check("register:ip:" + ip, props.limits().registerPerIp(), HOUR);
         String email = normalizeEmail(rawEmail);
         PasswordPolicy.validate(password, email);
+        // RN030: ausente => en; inválido => 400
+        String language = rawLanguage == null ? Messages.EN : rawLanguage;
+        if (!Messages.isSupported(language)) throw ApiException.validation("INVALID_LANGUAGE");
 
         Instant now = clock.instant();
         UUID id = UUID.randomUUID();
         // RN021: o cadastro duplicado revela que o e-mail existe (troca consciente, mitigada pelo limite por IP).
-        if (!users.insert(id, email, encoder.encode(password), now)) {
+        if (!users.insert(id, email, encoder.encode(password), language, now)) {
             throw new ApiException(HttpStatus.CONFLICT, "EMAIL_TAKEN");
         }
         UserRow user = users.findById(id).orElseThrow();
@@ -118,7 +122,7 @@ public class AuthService {
             tokens.consumeAllForUser(Kind.PASSWORD_RESET, user.id(), now);
             String token = tokenService.newOpaqueToken();
             tokens.create(Kind.PASSWORD_RESET, user.id(), TokenService.hash(token), now.plus(props.resetTtl()), now);
-            safeSend(() -> mail.sendPasswordReset(user.email(), props.appUrl() + "/reset-password?token=" + token));
+            safeSend(() -> mail.sendPasswordReset(user.email(), props.appUrl() + "/reset-password?token=" + token, user.language()));
         });
     }
 
@@ -162,7 +166,7 @@ public class AuthService {
         Instant now = clock.instant();
         String token = tokenService.newOpaqueToken();
         tokens.create(Kind.EMAIL_VERIFICATION, user.id(), TokenService.hash(token), now.plus(props.verificationTtl()), now);
-        safeSend(() -> mail.sendVerification(user.email(), props.appUrl() + "/verify-email?token=" + token));
+        safeSend(() -> mail.sendVerification(user.email(), props.appUrl() + "/verify-email?token=" + token, user.language()));
     }
 
     private Session issueSession(UserRow user) {

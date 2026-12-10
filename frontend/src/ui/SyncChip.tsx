@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../data/db';
-import { syncText } from '../i18n/account-pt-BR';
+import { useI18n } from '../i18n';
 import { useAppState } from '../sync/store';
 
 /** Resumo do estado da conta e da sincronização; abre a tela de conta. */
 export function SyncChip({ onOpen }: { onOpen: () => void }) {
+  const { syncText, a } = useI18n();
   const { session, sync } = useAppState();
   const ops = useLiveQuery(() => db.queue.toArray()) ?? [];
   const conflicts = ops.filter((o) => o.status === 'CONFLICT').length;
@@ -31,7 +32,7 @@ export function SyncChip({ onOpen }: { onOpen: () => void }) {
   else text = `✓ ${syncText.idle}`;
 
   return (
-    <button className={`chip chip-${tone}`} onClick={onOpen} aria-label={`Conta: ${text}`}>
+    <button className={`chip chip-${tone}`} onClick={onOpen} aria-label={a.accountState(text)}>
       {text}
     </button>
   );

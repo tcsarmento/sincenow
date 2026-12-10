@@ -5,7 +5,7 @@ import { deleteCounterAndDismiss } from '../data/holidayService';
 import { resetCounter } from '../data/repo';
 import { calculate } from '../domain/calc';
 import type { Counter } from '../domain/types';
-import { formatDate, formatInstant, resultLabel, t, typeLabels } from '../i18n/pt-BR';
+import { useI18n } from '../i18n';
 
 interface Props {
   counter: Counter;
@@ -17,6 +17,7 @@ interface Props {
 type HistoryItem = { id: string; at: string; text: string; note?: string };
 
 export function CounterDetail({ counter, now, onBack, onEdit }: Props) {
+  const { t, typeLabels, resultLabel, formatDate, formatInstant, formatNumber } = useI18n();
   const events = useLiveQuery(() => db.events.where('counterId').equals(counter.id).toArray(), [counter.id]) ?? [];
   const audit = useLiveQuery(() => db.audit.where('counterId').equals(counter.id).toArray(), [counter.id]) ?? [];
   const [confirming, setConfirming] = useState<'reset' | 'delete' | null>(null);
@@ -50,7 +51,7 @@ export function CounterDetail({ counter, now, onBack, onEdit }: Props) {
       {counter.description && <p className="muted">{counter.description}</p>}
 
       <div className="hero" style={counter.color ? ({ '--c': counter.color } as CSSProperties) : undefined}>
-        <strong>{result.days}</strong>
+        <strong>{formatNumber(result.days)}</strong>
         <span>{resultLabel(result)}</span>
       </div>
 

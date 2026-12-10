@@ -1,6 +1,7 @@
 package app.contador.reminder;
 
 import app.contador.counter.CounterRepository;
+import app.contador.i18n.Messages;
 import app.contador.counter.ReminderScheduleCalculator;
 import app.contador.counter.ReminderScheduleCalculator.Due;
 import app.contador.counter.ReminderScheduleCalculator.Kind;
@@ -109,17 +110,20 @@ public class ReminderDispatcher {
 
     private String payload(List<Item> items) {
         boolean generic = items.get(0).rule().genericText();
+        String lang = Messages.resolve(items.get(0).rule().language());
         Map<String, String> body = new LinkedHashMap<>();
+        body.put("lang", lang);
         if (items.size() == 1) {
             var i = items.get(0);
-            body.put("title", generic ? "Lembrete" : i.rule().counterName());
-            body.put("body", generic ? "Você tem um lembrete." : text(i));
+            body.put("title", generic ? Messages.get(lang, "push.generic.title") : i.rule().counterName());
+            body.put("body", generic ? Messages.get(lang, "push.generic.body") : text(i, lang));
             body.put("url", "/counters/" + i.rule().counterId());
             body.put("tag", "reminder-" + i.rule().ruleId());
         } else {
             String names = items.stream().map(i -> i.rule().counterName()).distinct().reduce((a, b) -> a + ", " + b).orElse("");
-            body.put("title", "Lembretes");
-            body.put("body", generic ? "Você tem " + items.size() + " lembretes." : items.size() + " lembretes: " + names);
+            body.put("title", Messages.get(lang, "push.group.title"));
+            body.put("body", generic ? Messages.get(lang, "push.group.generic.body", items.size())
+                    : Messages.get(lang, "push.group.body", items.size(), names));
             body.put("url", "/");
             body.put("tag", "reminders-" + items.get(0).due().fireAt().toInstant().getEpochSecond());
         }
@@ -130,23 +134,24 @@ public class ReminderDispatcher {
         }
     }
 
-    private static String text(Item i) {
+    private static String text(Item i, String lang) {
         var r = i.rule();
         int n = r.value() == null ? 0 : r.value();
         return switch (Kind.valueOf(r.kind())) {
-            case ON_TARGET -> "Hoje é o dia da meta.";
-            case DAYS_BEFORE -> days("Falta", "Faltam", n) + " para a meta.";
+            case ON_TARGET -> Messages.get(lang, "push.onTarget");
+            case DAYS_BEFORE -> daysLeft(lang, n);
             case FINAL_COUNTDOWN -> {
                 long left = java.time.temporal.ChronoUnit.DAYS.between(i.due().dueDate(), r.targetDate());
-                yield left <= 0 ? "Hoje é o dia da meta." : days("Falta", "Faltam", (int) left) + " para a meta.";
+                yield left <= 0 ? Messages.get(lang, "push.onTarget") : daysLeft(lang, (int) left);
             }
-            case MILESTONE -> "Marco de " + n + (n == 1 ? " dia" : " dias") + " alcançado.";
-            case ANNIVERSARY -> n == 1 ? "Aniversário mensal da contagem." : n == 12 ? "Aniversário anual da contagem."
-                    : "Aniversário de " + n + " meses da contagem.";
+            case MILESTONE -> Messages.get(lang, n == 1 ? "push.milestone.one" : "push.milestone.other", n);
+            case ANNIVERSARY -> n == 1 ? Messages.get(lang, "push.anniversary.monthly")
+                    : n == 12 ? Messages.get(lang, "push.anniversary.yearly")
+                    : Messages.get(lang, "push.anniversary.months", n);
         };
     }
 
-    private static String days(String one, String many, int n) {
-        return (n == 1 ? one : many) + " " + n + (n == 1 ? " dia" : " dias");
+    private static String daysLeft(String lang, int n) {
+        return Messages.get(lang, n == 1 ? "push.daysLeft.one" : "push.daysLeft.other", n);
     }
 }

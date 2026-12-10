@@ -1,6 +1,8 @@
 /// Service worker (injectManifest): cache offline do app + Web Push de lembretes.
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
+import { DICTIONARIES } from './i18n/dictionaries';
+import { notificationLanguage } from './i18n/savedLanguage';
 import { parsePayload } from './push/payload';
 
 // Tipos mínimos do escopo do worker (o projeto compila com a lib DOM, não WebWorker).
@@ -38,16 +40,21 @@ sw.addEventListener('install', () => void sw.skipWaiting());
 sw.addEventListener('activate', ((e: Ev) => e.waitUntil(sw.clients.claim())) as (e: never) => void);
 
 sw.addEventListener('push', ((e: PushEv) => {
-  const p = parsePayload(e.data?.text(), sw.location.origin, 'Lembrete');
+  const text = e.data?.text();
   e.waitUntil(
-    sw.registration.showNotification(p.title, {
-      body: p.body,
-      tag: p.tag,
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
-      lang: 'pt-BR',
-      data: { url: p.url },
-    }),
+    (async () => {
+      const p = parsePayload(text, sw.location.origin, '');
+      // RN030: `lang` do payload; sem ele, o idioma salvo no app; por último `en`.
+      const lang = await notificationLanguage(p.lang);
+      await sw.registration.showNotification(p.title || DICTIONARIES[lang].p.fallbackTitle, {
+        body: p.body,
+        tag: p.tag,
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
+        lang,
+        data: { url: p.url },
+      });
+    })(),
   );
 }) as (e: never) => void);
 

@@ -22,7 +22,7 @@ public class ReminderRepository {
     /** Regra ativa com os dados do contador e do dono necessários ao job. */
     public record ActiveRule(UUID ruleId, UUID counterId, UUID userId, String counterName, CounterType type,
                              LocalDate startDate, LocalDate targetDate, String timezoneId, String kind, Integer value,
-                             LocalTime timeOfDay, boolean genericText) {}
+                             LocalTime timeOfDay, boolean genericText, String language) {}
 
     private static final String COLS = "id, counter_id, kind, value, time_of_day, enabled, created_at";
 
@@ -87,7 +87,7 @@ public class ReminderRepository {
     public List<ActiveRule> activeRules() {
         return jdbc.sql("""
                 SELECT r.id AS rule_id, r.counter_id, c.user_id, c.name, c.type, c.start_date, c.target_date,
-                       c.timezone_id, r.kind, r.value, r.time_of_day, u.generic_push_text
+                       c.timezone_id, r.kind, r.value, r.time_of_day, u.generic_push_text, u.language
                 FROM reminder_rules r
                 JOIN counters c ON c.id = r.counter_id
                 JOIN users u ON u.id = c.user_id
@@ -96,7 +96,7 @@ public class ReminderRepository {
                         rs.getObject("user_id", UUID.class), rs.getString("name"), CounterType.valueOf(rs.getString("type")),
                         rs.getObject("start_date", LocalDate.class), rs.getObject("target_date", LocalDate.class),
                         rs.getString("timezone_id"), rs.getString("kind"), (Integer) rs.getObject("value"),
-                        rs.getObject("time_of_day", LocalTime.class), rs.getBoolean("generic_push_text")))
+                        rs.getObject("time_of_day", LocalTime.class), rs.getBoolean("generic_push_text"), rs.getString("language")))
                 .list();
     }
 

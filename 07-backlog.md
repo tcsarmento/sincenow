@@ -73,6 +73,15 @@ Pontos são esforço relativo (estimativas; os marcados na v1.1.1 e v1.2 são do
 | HOL-004 | Feriados | UI: chave nas configurações, apagar feriado individual, indicação "feriado" no contador | 3 |
 | HOL-005 | Feriados | Visitante → conta (recriar com escopo da conta) e sincronização | 2 |
 
+## Novas tarefas v1.2.3 — Idiomas (21 pontos; spec em RN030)
+| ID | Épico | Tarefa | Pts |
+|---|---|---|---|
+| I18N-001 | Idiomas | Infraestrutura de i18n no frontend (dicionários tipados, detecção, troca ao vivo, seletor na Conta e no login, `<html lang>`) | 5 |
+| I18N-002 | Idiomas | Traduzir os dicionários para en e nl, com teste de paridade de chaves | 5 |
+| I18N-003 | Idiomas | Migration V9 e `users.language` (register, PATCH/GET /users/me) | 3 |
+| I18N-004 | Idiomas | E-mails e textos de push no idioma da conta | 5 |
+| I18N-005 | Idiomas | Nomes dos feriados por idioma e renomeação ao trocar; datas por locale; `lang` no service worker | 3 |
+
 ## Sprints
 | Sprint | Entrega | Principais alterações |
 |---|---|---|

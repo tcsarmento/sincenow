@@ -4,7 +4,7 @@ import { APP_NAME } from '../app.config';
 import { db } from './data/db';
 import { refreshHolidays } from './data/holidayService';
 import type { Counter, CounterEvent } from './domain/types';
-import { t } from './i18n/pt-BR';
+import { useI18n } from './i18n';
 import { counterIdFromPath } from './push/payload';
 import { initSession } from './sync/session';
 import { useAppState } from './sync/store';
@@ -41,6 +41,7 @@ function initialRoute(): Route {
 }
 
 export default function App() {
+  const { t } = useI18n();
   const [route, setRoute] = useState<Route>(initialRoute);
   const now = useNow();
   const { session } = useAppState();

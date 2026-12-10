@@ -25,7 +25,7 @@ Operações de contador (criar, editar, alterar data inicial) seguem o mesmo lot
 ## Autenticação
 | Método | Endpoint | Descrição |
 |---|---|---|
-| POST | /auth/register | Cadastro (envia verificação) |
+| POST | /auth/register | Cadastro (envia verificação); aceita `language` opcional (`pt-BR`, `en`, `nl`; padrão `en`; 400 se inválido) |
 | POST | /auth/login | Login |
 | POST | /auth/logout | Logout (revoga refresh token) |
 | POST | /auth/refresh | Rotaciona o refresh token |
@@ -50,7 +50,7 @@ Operações de contador (criar, editar, alterar data inicial) seguem o mesmo lot
 | Método | Endpoint | Descrição |
 |---|---|---|
 | GET | /users/me | Consultar usuário (inclui `genericPushText`) |
-| PATCH | /users/me | Atualizar preferências, todos os campos opcionais: `{"genericPushText": boolean, "holidaysEnabled": boolean, "holidaysDismissed": ["YYYY-MM-DD:SLUG"]}` (400 se tipo inválido; lista com no máximo 20 itens). `GET /users/me` devolve os três campos |
+| PATCH | /users/me | Atualizar preferências, todos os campos opcionais: `{"genericPushText": boolean, "holidaysEnabled": boolean, "holidaysDismissed": ["YYYY-MM-DD:SLUG"], "language": "pt-BR" | "en" | "nl"}` (400 se tipo inválido; lista com no máximo 20 itens). `GET /users/me` devolve os quatro campos (idioma inválido: 400) |
 | GET | /users/me/export | Exportar todos os dados em JSON |
 | DELETE | /users/me | Excluir conta |
 

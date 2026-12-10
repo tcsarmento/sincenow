@@ -25,7 +25,7 @@ public class AuthController {
     public static final String REFRESH_COOKIE = "refresh_token";
     private static final String REFRESH_PATH = "/api/v1/auth";
 
-    public record Credentials(String email, String password) {}
+    public record Credentials(String email, String password, String language) {}
     public record EmailRequest(String email) {}
     public record TokenRequest(String token) {}
     public record ResetRequest(String token, String newPassword) {}
@@ -41,7 +41,7 @@ public class AuthController {
 
     @PostMapping("/register")
     ResponseEntity<UserDto> register(@RequestBody Credentials body, HttpServletRequest req, HttpServletResponse res) {
-        Session s = auth.register(body.email(), body.password(), req.getRemoteAddr());
+        Session s = auth.register(body.email(), body.password(), body.language(), req.getRemoteAddr());
         setCookies(res, s);
         return ResponseEntity.status(HttpStatus.CREATED).body(dto(s));
     }

@@ -96,3 +96,19 @@ describe('holidayCounterId (UUIDv5)', () => {
     expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   });
 });
+
+describe('nomes por idioma (RN030)', () => {
+  it('os 10 feriados têm nome em pt-BR, en e nl, todos distintos entre si por idioma', () => {
+    for (const lang of ['pt-BR', 'en', 'nl'] as const) {
+      const names = holidaysOfYear(2026, lang).map((h) => h.name);
+      expect(names).toHaveLength(10);
+      expect(new Set(names).size).toBe(10);
+    }
+    expect(holidaysOfYear(2026, 'nl').find((h) => h.slug === 'NATAL')!.name).toBe('Eerste Kerstdag');
+    expect(holidaysOfYear(2026, 'en').find((h) => h.slug === 'NATAL')!.name).toBe('Christmas Day');
+  });
+  it('a atualização mensal cria com o idioma pedido, sem mudar a key', () => {
+    const p = planHolidayCounters({ now: at('2026-12-10T15:00:00Z'), timeZone: SP, existing: [], dismissed: [], enabled: true, lang: 'en' });
+    expect(p.toCreate.map((h) => [h.key, h.name])).toEqual([['2026-12-25:NATAL', 'Christmas Day']]);
+  });
+});

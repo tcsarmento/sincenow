@@ -70,6 +70,24 @@ Ferramentas: Vitest (frontend), testes de integração no backend, Playwright (E
 | TST-084 | PATCH /users/me com tipos inválidos | 400 |
 | TST-085 | Excluir conta | Contadores de feriado apagados |
 
+## Idiomas (RN030)
+| ID | Cenário | Esperado |
+|---|---|---|
+| TST-090 | Detecção pelo navegador | pt-PT/pt-BR → pt-BR; en-US → en; nl-BE → nl; es → en |
+| TST-091 | Visitante escolhe idioma | Persiste localmente e vale na próxima abertura |
+| TST-092 | Logado altera o idioma | Salvo na conta; outro dispositivo adota |
+| TST-093 | Visitante cria conta | Idioma em uso vai no cadastro e vira o da conta |
+| TST-094 | Login em conta existente | Vale o idioma da conta |
+| TST-095 | Trocar idioma | Interface muda na hora, sem recarregar |
+| TST-096 | Paridade de chaves | Todas as chaves existem em pt-BR, en e nl (teste automático) |
+| TST-097 | E-mails de verificação e recuperação | Saem no idioma da conta |
+| TST-098 | Push individual, agrupado e genérico | Saem no idioma da conta |
+| TST-099 | `language` inválido em register e PATCH | 400 |
+| TST-100 | Trocar idioma com feriados ligados | Nome padrão é renomeado; nome editado é preservado |
+| TST-101 | Datas e números | Formatados pelo locale do idioma |
+| TST-102 | `<html lang>` e `lang` da notificação | Acompanham o idioma |
+| TST-103 | Conta existente após a migração V9 | `language = pt-BR` |
+
 ## Sincronização
 | ID | Cenário | Esperado |
 |---|---|---|

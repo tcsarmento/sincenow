@@ -66,6 +66,10 @@ CREATE INDEX idx_counter_audit_counter
 ```
 Exemplo: `START_DATE_CHANGED`, com `old_value {"startDate":"2025-01-01"}` e `new_value {"startDate":"2025-03-01","source":"OFFLINE","clientChangedAt":"..."}`.
 
+### Idioma (RN030)
+- `users.language` (VARCHAR(5) NOT NULL DEFAULT 'pt-BR', valores `pt-BR`, `en`, `nl`, validado na aplicação). Contas existentes ficam `pt-BR`; cadastro novo grava o idioma enviado.
+- IndexedDB: configuração local `language` na store de configurações (visitante e cache offline da conta).
+
 ### Feriados (RN029)
 - `counters`: `source` (VARCHAR(10) NOT NULL DEFAULT 'USER'; `USER` ou `HOLIDAY`) e `holiday_key` (VARCHAR(40), nulo para USER). Índice único parcial (`user_id`, `holiday_key`) WHERE `holiday_key` IS NOT NULL.
 - `users`: `holidays_enabled` (boolean NOT NULL DEFAULT false) e `holidays_dismissed` (JSONB NOT NULL DEFAULT '[]', lista de `holidayKey` do mês corrente; o cliente remove as antigas).
@@ -91,6 +95,7 @@ Exemplo: `START_DATE_CHANGED`, com `old_value {"startDate":"2025-01-01"}` e `new
 | V6 | refresh_tokens, password_reset_tokens, email_verification_tokens | P1 |
 | V7 | reminder_rules, reminder_deliveries, push_subscriptions, users.generic_push_text | P2 |
 | V8 | counters.source, counters.holiday_key (+ índice único), users.holidays_enabled, users.holidays_dismissed | P2 |
+| V9 | users.language | P2 |
 
 Depois de aplicada em qualquer ambiente real, uma migration não é modificada; mudanças viram migrations novas.
 
