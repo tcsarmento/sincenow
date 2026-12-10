@@ -8,6 +8,9 @@
 | Provedor do VPS | Até a Sprint 6 | Ver 06 |
 | Provedor de e-mail | Até a Sprint 6 | Brevo ou Resend, atrás de `MailSender` |
 
+## Decididas
+- 2026-12-10: notificações via Web Push (VAPID, gratuito, sem provedor externo), **só para usuários com conta**; visitantes só têm avisos dentro do app. Backend com `@Scheduled` e catch-up idempotente (registro regra+data); UptimeRobot mantém o Render ativo. Regras completas em RN028 (01); dados em 02 (V7); API em 03; testes TST-050 a TST-065. Fora do MVP: inatividade, recorde e check-in diário.
+
 ## Decisões a confirmar (propostas pelo autor da especificação)
 1. React, Vite, TypeScript e Dexie no frontend.
 2. Brevo ou Resend para e-mail.

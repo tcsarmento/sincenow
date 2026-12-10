@@ -8,6 +8,7 @@ import { requestSync } from '../sync/engine';
 import { acceptSyncConsent, deleteAccount, logout } from '../sync/session';
 import { useAppState } from '../sync/store';
 import type { QueueOp } from '../sync/types';
+import { PushSettings } from './PushSettings';
 
 interface Props {
   onBack: () => void;
@@ -157,6 +158,13 @@ export function AccountScreen({ onBack, onSignIn }: Props) {
         <p className="errors" role="alert">
           {error}
         </p>
+      )}
+
+      {user.emailVerified && (
+        <>
+          <hr />
+          <PushSettings />
+        </>
       )}
 
       <hr />

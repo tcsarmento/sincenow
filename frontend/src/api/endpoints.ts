@@ -1,10 +1,18 @@
 import type { ServerAudit, ServerCounter, ServerEvent } from '../sync/types';
+import type { ReminderRule } from '../domain/reminders';
 import { request } from './client';
 
 export interface SessionUser {
   id: string;
   email: string;
   emailVerified: boolean;
+}
+
+export interface PushDevice {
+  id: string;
+  userAgent?: string;
+  createdAt: string;
+  lastSeenAt?: string;
 }
 
 export type SyncStatusResult = 'ACCEPTED' | 'DUPLICATE' | 'CONFLICT' | 'REJECTED';
@@ -32,7 +40,9 @@ export const api = {
     request<void>('POST', '/auth/reset-password', { token, newPassword }),
   verifyEmail: (token: string) => request<void>('POST', '/auth/verify-email', { token }),
   resendVerification: () => request<void>('POST', '/auth/resend-verification'),
-  me: () => request<SessionUser & { createdAt: string }>('GET', '/users/me'),
+  me: () => request<SessionUser & { createdAt: string; genericPushText?: boolean }>('GET', '/users/me'),
+  setGenericPushText: (genericPushText: boolean) =>
+    request<unknown>('PATCH', '/users/me', { genericPushText }),
   exportData: () => request<unknown>('GET', '/users/me/export'),
   deleteAccount: () => request<void>('DELETE', '/users/me'),
 
@@ -49,6 +59,20 @@ export const api = {
     request<{ counterId: string }>('POST', `/counters/${id}/reset`, undefined, {
       headers: { 'Idempotency-Key': idempotencyKey },
     }),
+
+  // --- lembretes e push (só online) ---
+  listReminders: (counterId: string) => request<ReminderRule[]>('GET', `/counters/${counterId}/reminders`),
+  createReminder: (counterId: string, body: Record<string, unknown>) =>
+    request<ReminderRule>('POST', `/counters/${counterId}/reminders`, body),
+  patchReminder: (counterId: string, ruleId: string, body: Record<string, unknown>) =>
+    request<ReminderRule>('PATCH', `/counters/${counterId}/reminders/${ruleId}`, body),
+  deleteReminder: (counterId: string, ruleId: string) =>
+    request<void>('DELETE', `/counters/${counterId}/reminders/${ruleId}`),
+  vapidPublicKey: () => request<{ publicKey: string }>('GET', '/push/vapid-public-key'),
+  registerPush: (sub: { endpoint: string; keys: { p256dh: string; auth: string } }) =>
+    request<PushDevice>('POST', '/push/subscriptions', sub),
+  listPushDevices: () => request<PushDevice[]>('GET', '/push/subscriptions'),
+  deletePushDevice: (id: string) => request<void>('DELETE', `/push/subscriptions/${id}`),
 
   // --- sincronização ---
   sync: (body: { events?: unknown[]; startDateChanges?: unknown[] }) =>

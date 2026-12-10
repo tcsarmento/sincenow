@@ -34,11 +34,24 @@ Operações de contador (criar, editar, alterar data inicial) seguem o mesmo lot
 | POST | /auth/verify-email | Confirmar e-mail |
 | POST | /auth/resend-verification | Reenviar confirmação |
 
+## Lembretes (autenticado; recurso alheio = 404)
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | /counters/{id}/reminders | Listar regras do contador |
+| POST | /counters/{id}/reminders | Criar regra (máx. 5; 422 acima) |
+| PATCH | /counters/{id}/reminders/{ruleId} | Alterar ou ativar/desativar |
+| DELETE | /counters/{id}/reminders/{ruleId} | Remover |
+| GET | /push/vapid-public-key | Chave pública VAPID |
+| POST | /push/subscriptions | Registrar dispositivo |
+| GET | /push/subscriptions | Listar dispositivos |
+| DELETE | /push/subscriptions/{id} | Remover dispositivo |
+
 ## Usuário
 | Método | Endpoint | Descrição |
 |---|---|---|
-| GET | /users/me | Consultar usuário |
+| GET | /users/me | Consultar usuário (inclui `genericPushText`) |
+| PATCH | /users/me | Atualizar preferência `{"genericPushText": boolean}` (400 se não for booleano) |
 | GET | /users/me/export | Exportar todos os dados em JSON |
 | DELETE | /users/me | Excluir conta |
 
-`DELETE /users/me`: identifica o usuário, apaga os dados na nuvem (inclusive eventos e auditorias), invalida sessões, revoga tokens e confirma, em uma transação. A API não retorna dados depois disso.
+`DELETE /users/me`: identifica o usuário, apaga os dados na nuvem (inclusive eventos, auditorias, regras de lembrete e subscriptions), invalida sessões, revoga tokens e confirma, em uma transação. A API não retorna dados depois disso.

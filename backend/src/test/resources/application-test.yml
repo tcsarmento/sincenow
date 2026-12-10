@@ -3,3 +3,7 @@ app:
   cookie-secure: true
   mail-mode: capture
   mail-from: no-reply@contador.test
+  push:
+    mode: capture
+    vapid-public-key: test-public-key
+    scheduler-enabled: false

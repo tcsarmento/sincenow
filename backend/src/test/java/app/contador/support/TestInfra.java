@@ -1,6 +1,7 @@
 package app.contador.support;
 
 import app.contador.auth.MailSender;
+import app.contador.push.PushSender;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.IOException;
 import java.time.Clock;
@@ -60,6 +61,27 @@ public class TestInfra {
         public long count(String kind, String to) {
             return sent.stream().filter(m -> m.kind().equals(kind) && m.to().equals(to)).count();
         }
+    }
+
+    /** Captura os envios de push; o resultado por endpoint pode ser forçado (ex.: GONE). */
+    public static class CapturingPushSender implements PushSender {
+        public record Sent(Target target, String payload) {}
+
+        public final List<Sent> sent = new CopyOnWriteArrayList<>();
+        public final java.util.Map<String, Result> results = new java.util.concurrent.ConcurrentHashMap<>();
+
+        @Override
+        public Result send(Target target, String payloadJson) {
+            sent.add(new Sent(target, payloadJson));
+            return results.getOrDefault(target.endpoint(), Result.OK);
+        }
+
+        public void reset() { sent.clear(); results.clear(); }
+    }
+
+    @Bean
+    CapturingPushSender pushSender() {
+        return new CapturingPushSender();
     }
 
     @Bean

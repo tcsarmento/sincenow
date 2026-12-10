@@ -52,3 +52,17 @@ app:
     sync-per-minute: 60
     max-body-bytes: 1048576
     max-sync-operations: 200
+  # Lembretes push (RN028). mode: webpush (padrão; exige as chaves VAPID), log (só desenvolvimento) ou capture (testes).
+  # Gerar as chaves: npx web-push generate-vapid-keys. Nunca no repositório.
+  push:
+    mode: ${APP_PUSH_MODE:webpush}
+    vapid-public-key: ${APP_PUSH_VAPID_PUBLIC_KEY:}
+    vapid-private-key: ${APP_PUSH_VAPID_PRIVATE_KEY:}
+    vapid-subject: ${APP_PUSH_VAPID_SUBJECT:mailto:no-reply@localhost}
+    scheduler-enabled: ${APP_PUSH_SCHEDULER_ENABLED:true}
+    scheduler-interval: PT1M
+    # Sufixos de host aceitos para o endpoint da subscription (o servidor faz requisições a ele). Lista separada por vírgula.
+    allowed-endpoint-hosts: ${APP_PUSH_ALLOWED_ENDPOINT_HOSTS:fcm.googleapis.com,push.apple.com,updates.push.services.mozilla.com,notify.windows.com}
+    max-subscriptions-per-user: 10
+    push-requests-per-minute: 30
+    reminder-requests-per-minute: 60

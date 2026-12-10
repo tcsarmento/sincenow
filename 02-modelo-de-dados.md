@@ -66,6 +66,12 @@ CREATE INDEX idx_counter_audit_counter
 ```
 Exemplo: `START_DATE_CHANGED`, com `old_value {"startDate":"2025-01-01"}` e `new_value {"startDate":"2025-03-01","source":"OFFLINE","clientChangedAt":"..."}`.
 
+### Lembretes (RN028)
+- `reminder_rules`: `id`, `counter_id` (FK CASCADE), `kind` (`DAYS_BEFORE`, `ON_TARGET`, `FINAL_COUNTDOWN`, `MILESTONE`, `ANNIVERSARY`), `value` (INT, nulo quando não se aplica; em `ANNIVERSARY` é o intervalo em meses), `time_of_day` (TIME, padrão 09:00), `enabled`, `created_at`. Máximo de 5 por contador (aplicação).
+- `reminder_deliveries`: `id`, `rule_id` (FK CASCADE), `due_date` (DATE), `sent_at`; UNIQUE(`rule_id`, `due_date`) garante idempotência.
+- `push_subscriptions`: `id`, `user_id` (FK CASCADE), `endpoint` (UNIQUE), `p256dh`, `auth`, `user_agent` (curto), `created_at`, `last_seen_at`. Chaves só no servidor; sem PII em logs.
+- `users`: preferência `generic_push_text` (boolean, padrão false).
+
 ### Tokens
 `refresh_tokens`, `password_reset_tokens`, `email_verification_tokens`: cada uma com `id`, `user_id` (FK CASCADE), `token_hash`, `expires_at` e `used_at` ou `revoked_at`. Tokens só existem como hash.
 
@@ -78,6 +84,7 @@ Exemplo: `START_DATE_CHANGED`, com `old_value {"startDate":"2025-01-01"}` e `new
 | V4 | Índices | P0 |
 | V5 | counter_audit_events | P1 |
 | V6 | refresh_tokens, password_reset_tokens, email_verification_tokens | P1 |
+| V7 | reminder_rules, reminder_deliveries, push_subscriptions, users.generic_push_text | P2 |
 
 Depois de aplicada em qualquer ambiente real, uma migration não é modificada; mudanças viram migrations novas.
 

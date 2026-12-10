@@ -14,9 +14,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // As chamadas da API nunca podem cair no index.html do app offline.
-      // A fonte entra no cache para o app abrir idêntico offline.
-      workbox: { navigateFallbackDenylist: [/^\/api\//], globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'] },
+      // Service worker próprio (cache offline + Web Push).
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectManifest: { globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}'] },
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: APP_NAME,

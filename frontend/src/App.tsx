@@ -4,6 +4,7 @@ import { APP_NAME } from '../app.config';
 import { db } from './data/db';
 import type { Counter, CounterEvent } from './domain/types';
 import { t } from './i18n/pt-BR';
+import { counterIdFromPath } from './push/payload';
 import { initSession } from './sync/session';
 import { useAppState } from './sync/store';
 import { startAutoSync } from './sync/triggers';
@@ -33,6 +34,8 @@ function initialRoute(): Route {
   const token = new URLSearchParams(location.search).get('token');
   if (token && location.pathname === '/verify-email') return { view: 'verify', token };
   if (token && location.pathname === '/reset-password') return { view: 'reset', token };
+  const id = counterIdFromPath(location.pathname); // abertura por notificação push
+  if (id) return { view: 'detail', id };
   return { view: 'list' };
 }
 
@@ -40,11 +43,23 @@ export default function App() {
   const [route, setRoute] = useState<Route>(initialRoute);
   const now = useNow();
   const { session } = useAppState();
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     if (location.pathname !== '/') history.replaceState(null, '', '/'); // tira o token da barra de endereço
     void initSession();
-    return startAutoSync();
+    // Clique em notificação com o app já aberto: o service worker pede a navegação.
+    const onMessage = (e: MessageEvent) => {
+      if (e.data?.type !== 'navigate' || typeof e.data.url !== 'string') return;
+      const id = counterIdFromPath(e.data.url);
+      setRoute(id ? { view: 'detail', id } : { view: 'list' });
+    };
+    navigator.serviceWorker?.addEventListener('message', onMessage);
+    const stopSync = startAutoSync();
+    return () => {
+      navigator.serviceWorker?.removeEventListener('message', onMessage);
+      stopSync();
+    };
   }, []);
   const counters = useLiveQuery(() => db.counters.toArray());
   const events = useLiveQuery(() => db.events.toArray()) ?? [];
@@ -57,7 +72,15 @@ export default function App() {
   );
   const current = 'id' in route && route.id ? counters?.find((c) => c.id === route.id) : undefined;
 
-  const toList = () => setRoute({ view: 'list' });
+  const toList = () => {
+    setNotice('');
+    setRoute({ view: 'list' });
+  };
+
+  // Detalhe de contador que não existe neste aparelho (ex.: notificação antes de sincronizar): volta à lista.
+  useEffect(() => {
+    if (route.view === 'detail' && counters && !current) setRoute({ view: 'list' });
+  }, [route, counters, current]);
 
   return (
     <div className="app">
@@ -81,11 +104,20 @@ export default function App() {
         {route.view === 'form' && (
           <CounterForm
             counter={route.id ? current : undefined}
-            onDone={(id) => setRoute(id ? { view: 'detail', id } : { view: 'list' })}
+            onSignUp={() => setRoute({ view: 'auth' })}
+            onDone={(id, msg) => {
+              setNotice(msg ?? '');
+              setRoute(id ? { view: 'detail', id } : { view: 'list' });
+            }}
             onCancel={() => (route.id ? setRoute({ view: 'detail', id: route.id }) : toList())}
           />
         )}
 
+        {notice && route.view === 'detail' && (
+          <p className="errors" role="alert">
+            {notice}
+          </p>
+        )}
         {route.view === 'detail' && current && (
           <CounterDetail
             counter={current}

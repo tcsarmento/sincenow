@@ -94,6 +94,22 @@ Dados tratados: e-mail, hash de senha, contadores e histórico. Nomes de contado
 ## RN027 — Retenção
 Backups e logs por no máximo 30 dias. A política de privacidade informa que dados excluídos podem permanecer em backups até esse prazo.
 
+## RN028 — Lembretes (Web Push)
+- Só para usuários com conta. Visitantes não recebem push (apenas avisos dentro do app). Ao criar conta, os contadores migrados entram sem lembretes e o app oferece ativá-los.
+- Regra de lembrete = tipo + gatilho + horário. Horário por contador, padrão 09:00 no `timezoneId` do contador. Máximo de 5 regras por contador (validado no servidor).
+- Gatilhos no MVP: TARGET: faltando X dias corridos antes da `targetDate`, no dia da meta, contagem final (todo dia nos últimos N dias). CONTINUOUS/RESETTABLE: marcos (presets 7, 30, 100, 365 dias ou número inteiro > 0 informado) e aniversário (mensal/anual na data).
+- `ANNIVERSARY`: `value` é o intervalo em meses (1 = mensal, 12 = anual); dia 31 em mês curto vira o último dia do mês; o dia inicial não conta. `FINAL_COUNTDOWN` com N: os N dias terminando no dia da meta. Janela de atraso fechada (24h exatas ainda envia). Horário em lacuna de horário de verão avança.
+- Fora do MVP: inatividade, recorde e check-in diário.
+- Envio idempotente: registro regra+data; datas já enviadas não são reenviadas.
+- Atraso: envia se o atraso for de até 24h; depois descarta.
+- Reset em RESETTABLE: marcos recomeçam do último reset; configuração mantida.
+- Alterar `startDate` ou `targetDate`: recalcula os disparos sem reenviar o já enviado.
+- Meta atingida (TARGET): envia "no dia da meta" (se ativo) e desativa as regras do contador; nova `targetDate` futura permite reativar.
+- Vários lembretes do mesmo usuário no mesmo horário: uma única notificação agrupada. Clique abre o detalhe do contador; se agrupada, abre o dashboard.
+- Texto usa o nome do contador por padrão; opção de texto genérico nas configurações (nome pode ser sensível).
+- Entrega para todos os dispositivos ativos; subscription que retorna 404/410 é removida.
+- Exclusão de conta apaga regras e subscriptions.
+
 ## Decisões complementares
 - Data futura: proibida em CONTINUOUS e RESETTABLE; em TARGET a data-alvo manda.
 - Fuso imutável no MVP.

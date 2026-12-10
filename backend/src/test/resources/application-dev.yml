@@ -10,3 +10,5 @@ app:
   limits:
     register-per-ip: 1000
     login-per-ip: 1000
+  push:
+    mode: log

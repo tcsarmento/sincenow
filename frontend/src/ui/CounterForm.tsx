@@ -1,8 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { changeStartDate, createCounter, deviceTimezone, todayIn, updateCounter } from '../data/repo';
+import type { ReminderRule } from '../domain/reminders';
 import type { Counter, CounterType } from '../domain/types';
 import { ValidationError } from '../domain/validation';
 import { errorMessage, t, typeLabels } from '../i18n/pt-BR';
+import { r } from '../i18n/reminders-pt-BR';
+import { applyDraftReminders } from '../push/apply';
+import { RemindersEditor } from './RemindersEditor';
 
 export const COLORS = ['#4f46e5', '#0d9488', '#e11d48', '#f59e0b', '#8b5cf6', '#0ea5e9'];
 const COLOR_NAMES: Record<string, string> = {
@@ -22,11 +26,12 @@ function allTimezones(): string[] {
 interface Props {
   /** Presente = edição (tipo e fuso ficam travados). */
   counter?: Counter;
-  onDone: (id?: string) => void;
+  onDone: (id?: string, notice?: string) => void;
   onCancel: () => void;
+  onSignUp?: () => void;
 }
 
-export function CounterForm({ counter, onDone, onCancel }: Props) {
+export function CounterForm({ counter, onDone, onCancel, onSignUp }: Props) {
   const editing = !!counter;
   const zones = useMemo(allTimezones, []);
   const defaultZone = deviceTimezone();
@@ -40,6 +45,7 @@ export function CounterForm({ counter, onDone, onCancel }: Props) {
   const [color, setColor] = useState(counter?.color ?? COLORS[0]);
   const [favorite, setFavorite] = useState(counter?.favorite ?? false);
   const [errors, setErrors] = useState<string[]>([]);
+  const [drafts, setDrafts] = useState<ReminderRule[]>([]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -65,7 +71,8 @@ export function CounterForm({ counter, onDone, onCancel }: Props) {
           color,
           favorite,
         });
-        onDone(created.id);
+        const ok = await applyDraftReminders(created.id, drafts);
+        onDone(created.id, ok ? undefined : r.postCreateFailed);
       }
     } catch (err) {
       if (err instanceof ValidationError) setErrors(err.codes.map(errorMessage));
@@ -141,6 +148,15 @@ export function CounterForm({ counter, onDone, onCancel }: Props) {
         <input type="checkbox" checked={favorite} onChange={(e) => setFavorite(e.target.checked)} />
         {t.fields.favorite}
       </label>
+
+      <RemindersEditor
+        key={type}
+        type={type}
+        counter={counter}
+        drafts={drafts}
+        onDraftsChange={setDrafts}
+        onSignUp={onSignUp}
+      />
 
       {errors.length > 0 && (
         <ul className="errors" role="alert">

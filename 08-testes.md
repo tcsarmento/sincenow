@@ -30,6 +30,26 @@ Ferramentas: Vitest (frontend), testes de integração no backend, Playwright (E
 | TST-018 | Login em outro dispositivo | Dados disponíveis após sincronização |
 | TST-026 | Excluir conta, criar outra e importar | Todos os contadores sobem como criação |
 
+## Lembretes
+| ID | Cenário | Esperado |
+|---|---|---|
+| TST-050 | TARGET com "faltando 7 dias" | Dispara 7 dias corridos antes, no horário do contador |
+| TST-051 | Horário e dia no fuso do contador | Ignora o fuso do dispositivo |
+| TST-052 | Marco de 30 dias em CONTINUOUS | Dispara no 30º dia |
+| TST-053 | Reset em RESETTABLE | Marcos recomeçam do último reset; regra mantida |
+| TST-054 | Alterar `startDate`/`targetDate` | Recalcula; não reenvia o já enviado |
+| TST-055 | Meta atingida | Envia "no dia da meta" e desativa regras |
+| TST-056 | Atraso de até 24h (reinício) | Envia uma única vez |
+| TST-057 | Atraso maior que 24h | Descarta |
+| TST-058 | Job executado duas vezes | Sem duplicar (UNIQUE regra+data) |
+| TST-059 | Sexta regra por contador | Aceita; a sexta é rejeitada |
+| TST-060 | Vários lembretes no mesmo horário | Uma notificação agrupada; clique abre o dashboard |
+| TST-061 | Subscription com 404/410 | Removida |
+| TST-062 | Visitante tenta registrar push | Rejeitado (não autenticado) |
+| TST-063 | Contador de outro usuário | 404 |
+| TST-064 | Excluir conta | Regras e subscriptions apagadas |
+| TST-065 | Texto genérico ativo | Notificação sem o nome do contador |
+
 ## Sincronização
 | ID | Cenário | Esperado |
 |---|---|---|

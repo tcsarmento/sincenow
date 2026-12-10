@@ -11,7 +11,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class UserRepository {
-    public record UserRow(UUID id, String email, String passwordHash, Instant emailVerifiedAt, Instant createdAt) {
+    public record UserRow(UUID id, String email, String passwordHash, Instant emailVerifiedAt, Instant createdAt,
+                          boolean genericPushText) {
         public boolean verified() { return emailVerifiedAt != null; }
     }
 
@@ -21,11 +22,12 @@ public class UserRepository {
         this.jdbc = jdbc;
     }
 
-    private static final String COLS = "id, email, password_hash, email_verified_at, created_at";
+    private static final String COLS = "id, email, password_hash, email_verified_at, created_at, generic_push_text";
 
     private static UserRow map(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
         return new UserRow(rs.getObject("id", UUID.class), rs.getString("email"), rs.getString("password_hash"),
-                instant(rs, "email_verified_at"), instant(rs, "created_at"));
+                instant(rs, "email_verified_at"), instant(rs, "created_at"),
+                rs.getBoolean("generic_push_text"));
     }
 
     public boolean insert(UUID id, String email, String hash, Instant now) {
@@ -54,6 +56,11 @@ public class UserRepository {
     public void updatePassword(UUID id, String hash, Instant now) {
         jdbc.sql("UPDATE users SET password_hash = :hash, updated_at = :now WHERE id = :id")
                 .param("id", id).param("hash", hash).param("now", ts(now)).update();
+    }
+
+    public void updateGenericPushText(UUID id, boolean value, Instant now) {
+        jdbc.sql("UPDATE users SET generic_push_text = :v, updated_at = :now WHERE id = :id")
+                .param("id", id).param("v", value).param("now", ts(now)).update();
     }
 
     /** Remove o usuário; tudo que depende dele cai em cascata (RN016). */

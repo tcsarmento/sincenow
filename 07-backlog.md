@@ -54,6 +54,16 @@ Pontos são esforço relativo (estimativas; os marcados na v1.1.1 e v1.2 são do
 
 **Acréscimo desta versão: 52 + 9 + 50 = 111 pontos** sobre o backlog anterior.
 
+## Novas tarefas v1.2.1 — Notificações (18 pontos; spec em RN028)
+| ID | Épico | Tarefa | Pts |
+|---|---|---|---|
+| NOT-001 | Notificações | Migration `reminder_rule` e `push_subscription`; registro de envio (regra+data) para idempotência | 2 |
+| NOT-002 | Notificações | Assinatura Web Push (VAPID) no service worker e endpoints de subscription por dispositivo (só autenticado) | 3 |
+| NOT-003 | Notificações | Job `@Scheduled` com catch-up, no `timezoneId` do contador | 3 |
+| NOT-004 | Notificações | Regras de lembrete por tipo (TARGET: X dias/no dia/contagem final; CONTINUOUS/RESETTABLE: marcos e aniversário; inatividade, recorde e check-in ficam fora do MVP) | 3 |
+| NOT-005 | Notificações | UI "Lembretes" na criação/edição, presets, horário, silenciar e dispositivos; aviso iOS (PWA instalado) | 5 |
+| NOT-006 | Notificações | Texto genérico opcional e exclusão de subscriptions/regras ao excluir conta | 2 |
+
 ## Sprints
 | Sprint | Entrega | Principais alterações |
 |---|---|---|

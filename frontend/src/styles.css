@@ -219,3 +219,13 @@ hr { border: 0; border-top: 1px solid var(--border); width: 100%; margin: 4px 0;
   .panel { padding: 28px; }
   .card { padding: 16px 18px; }
 }
+
+/* ---------- lembretes ---------- */
+.reminders { display: grid; gap: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; }
+.reminders legend { padding: 0 6px; }
+.rules { list-style: none; padding: 0; margin: 0; display: grid; }
+.rules li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border); padding: 8px 0; }
+.rules li:last-child { border-bottom: 0; }
+.add-rule { display: grid; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
+.push-settings { display: grid; gap: 10px; }
+.push-settings h3, .push-settings h4 { margin: 0; }

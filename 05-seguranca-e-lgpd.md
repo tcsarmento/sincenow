@@ -26,3 +26,11 @@ As regras detalhadas estão em 01 (RN018 a RN027). Este arquivo é o checklist.
 - Retenção: backups e logs por no máximo 30 dias; a política informa que dados excluídos podem permanecer em backups até esse prazo.
 - Dados locais no IndexedDB não são criptografados; o aviso de exclusão informa isso.
 - Pendente: política de privacidade e termos de uso (LGP-001), contato para solicitações do titular e procedimento de incidente.
+
+## Notificações push
+- `p256dh` e `auth` da subscription ficam em texto puro no banco (necessários para cifrar cada envio); nunca aparecem na API nem na exportação.
+- O nome do contador pode trafegar pelo serviço de push de terceiros (FCM, Apple, Mozilla, Windows), cifrado ponta a ponta (aes128gcm). O usuário pode ativar texto genérico (`genericPushText`) para omitir o nome.
+- O endpoint da subscription só é aceito com HTTPS, porta 443 e host em allowlist configurável (`app.push.allowed-endpoint-hosts`); IP literal e hosts locais são recusados. O envio não segue redirects.
+- Limites: 10 dispositivos por usuário (ao exceder, o menos recente é removido) e rate limit por usuário em `/push/**` e `/counters/{id}/reminders` (configuráveis em `app.push.*`).
+- Limitação conhecida: reassinar o mesmo endpoint por outra conta transfere a subscription para ela. Remover subscriptions no logout fica como melhoria futura.
+

@@ -18,17 +18,25 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/users/me")
 public class UserController {
-    public record MeDto(String id, String email, boolean emailVerified, Instant createdAt) {}
+    public record MeDto(String id, String email, boolean emailVerified, Instant createdAt,
+                    boolean genericPushText) {}
 
     public record ExportedCounter(CounterDto counter, List<EventDto> events, List<AuditDto> audit) {}
 
-    public record ExportDto(MeDto user, List<ExportedCounter> counters) {}
+    public record ExportedReminder(String counterId, String kind, Integer value, String timeOfDay, boolean enabled) {}
+
+    public record ExportDto(MeDto user, List<ExportedCounter> counters, List<ExportedReminder> reminderRules) {}
 
     private final UserRepository users;
     private final CounterService counters;
     private final AuthController authController;
+    private final java.time.Clock clock;
+    private final app.contador.reminder.ReminderRepository reminders;
 
-    public UserController(UserRepository users, CounterService counters, AuthController authController) {
+    public UserController(UserRepository users, CounterService counters, AuthController authController,
+                          java.time.Clock clock, app.contador.reminder.ReminderRepository reminders) {
+        this.reminders = reminders;
+        this.clock = clock;
         this.users = users;
         this.counters = counters;
         this.authController = authController;
@@ -39,13 +47,26 @@ public class UserController {
         return meDto(user);
     }
 
+    /** Preferência de texto genérico nas notificações push. Exige booleano JSON estrito. */
+    @PatchMapping
+    MeDto update(@AuthenticationPrincipal AuthUser user, @RequestBody com.fasterxml.jackson.databind.JsonNode body) {
+        var v = body == null ? null : body.get("genericPushText");
+        if (v == null || !v.isBoolean()) throw ApiException.validation("GENERIC_PUSH_TEXT_INVALID");
+        users.updateGenericPushText(user.id(), v.booleanValue(), clock.instant());
+        return meDto(user);
+    }
+
     /** LGPD: portabilidade. Só dados do próprio usuário. */
     @GetMapping("/export")
     ExportDto export(@AuthenticationPrincipal AuthUser user) {
         var all = counters.list(user).stream()
                 .map(c -> new ExportedCounter(c, counters.events(user, c.id()), counters.audit(user, c.id())))
                 .toList();
-        return new ExportDto(meDto(user), all);
+        var rules = reminders.listByUser(user.id()).stream()
+                .map(r -> new ExportedReminder(r.counterId().toString(), r.kind(), r.value(),
+                        r.timeOfDay().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")), r.enabled()))
+                .toList();
+        return new ExportDto(meDto(user), all, rules);
     }
 
     /**
@@ -61,6 +82,6 @@ public class UserController {
 
     private MeDto meDto(AuthUser user) {
         var row = users.findById(user.id()).orElseThrow(ApiException::notFound);
-        return new MeDto(row.id().toString(), row.email(), row.verified(), row.createdAt());
+        return new MeDto(row.id().toString(), row.email(), row.verified(), row.createdAt(), row.genericPushText());
     }
 }
