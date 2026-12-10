@@ -27,6 +27,14 @@ export class AppDB extends Dexie {
       queue: '++seq, counterId, status',
       meta: 'key',
     });
+    // RN029: `source` e `holidayKey` (aditivo; nenhum dado é reescrito).
+    this.version(3).stores({
+      counters: 'id, favorite, createdAt, source, holidayKey',
+      events: 'id, counterId, eventDate',
+      audit: 'id, counterId, createdAt',
+      queue: '++seq, counterId, status',
+      meta: 'key',
+    });
   }
 }
 

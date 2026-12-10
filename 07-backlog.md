@@ -64,6 +64,15 @@ Pontos são esforço relativo (estimativas; os marcados na v1.1.1 e v1.2 são do
 | NOT-005 | Notificações | UI "Lembretes" na criação/edição, presets, horário, silenciar e dispositivos; aviso iOS (PWA instalado) | 5 |
 | NOT-006 | Notificações | Texto genérico opcional e exclusão de subscriptions/regras ao excluir conta | 2 |
 
+## Novas tarefas v1.2.2 — Feriados nacionais (16 pontos; spec em RN029)
+| ID | Épico | Tarefa | Pts |
+|---|---|---|---|
+| HOL-001 | Feriados | Cálculo local dos feriados do mês (Páscoa, fuso do usuário), TS, testes primeiro | 3 |
+| HOL-002 | Feriados | Atualização idempotente (remover passados, criar do mês, dispensados, id determinístico) | 5 |
+| HOL-003 | Feriados | Migration V8 e `PATCH/GET /users/me` com `holidaysEnabled`/`holidaysDismissed`; `source`/`holidayKey` nos contadores | 3 |
+| HOL-004 | Feriados | UI: chave nas configurações, apagar feriado individual, indicação "feriado" no contador | 3 |
+| HOL-005 | Feriados | Visitante → conta (recriar com escopo da conta) e sincronização | 2 |
+
 ## Sprints
 | Sprint | Entrega | Principais alterações |
 |---|---|---|

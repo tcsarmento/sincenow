@@ -50,6 +50,26 @@ Ferramentas: Vitest (frontend), testes de integração no backend, Playwright (E
 | TST-064 | Excluir conta | Regras e subscriptions apagadas |
 | TST-065 | Texto genérico ativo | Notificação sem o nome do contador |
 
+## Feriados nacionais (RN029)
+| ID | Cenário | Esperado |
+|---|---|---|
+| TST-070 | Sexta-feira Santa 2026 e 2027 | 03/04/2026 e 26/03/2027 |
+| TST-071 | Mês sem feriado | Nenhum contador criado |
+| TST-072 | Opção ligada em 10/12/2026 | Só o Natal |
+| TST-073 | Feriado hoje entra; feriado já passado no mês não entra | Conforme data >= hoje |
+| TST-074 | Dia seguinte ao feriado | Contador removido |
+| TST-075 | Virada de mês | Antigos removidos, novos do mês criados |
+| TST-076 | Atualização executada duas vezes | Sem duplicar (mesmo id) |
+| TST-077 | Apagar um feriado | Não volta; desligar e ligar restaura |
+| TST-078 | Desligar a opção | Remove só `source=HOLIDAY`; contadores do usuário intactos |
+| TST-079 | Nome/cor editados | Preservados na atualização |
+| TST-080 | Fuso do usuário | "Hoje" e mês no fuso do usuário, não UTC |
+| TST-081 | Dois dispositivos da mesma conta | Sem duplicata (id determinístico e índice único) |
+| TST-082 | Consciência Negra antes de 2024 | Não é feriado |
+| TST-083 | Visitante cria conta | Contadores de feriado recriados com o escopo da conta |
+| TST-084 | PATCH /users/me com tipos inválidos | 400 |
+| TST-085 | Excluir conta | Contadores de feriado apagados |
+
 ## Sincronização
 | ID | Cenário | Esperado |
 |---|---|---|

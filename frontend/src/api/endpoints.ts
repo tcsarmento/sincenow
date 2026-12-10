@@ -40,7 +40,17 @@ export const api = {
     request<void>('POST', '/auth/reset-password', { token, newPassword }),
   verifyEmail: (token: string) => request<void>('POST', '/auth/verify-email', { token }),
   resendVerification: () => request<void>('POST', '/auth/resend-verification'),
-  me: () => request<SessionUser & { createdAt: string; genericPushText?: boolean }>('GET', '/users/me'),
+  me: () =>
+    request<
+      SessionUser & {
+        createdAt: string;
+        genericPushText?: boolean;
+        holidaysEnabled?: boolean;
+        holidaysDismissed?: string[];
+      }
+    >('GET', '/users/me'),
+  setHolidayPrefs: (prefs: { holidaysEnabled?: boolean; holidaysDismissed?: string[] }) =>
+    request<unknown>('PATCH', '/users/me', prefs),
   setGenericPushText: (genericPushText: boolean) =>
     request<unknown>('PATCH', '/users/me', { genericPushText }),
   exportData: () => request<unknown>('GET', '/users/me/export'),

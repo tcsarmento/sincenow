@@ -33,6 +33,7 @@ interface Props {
 
 export function CounterForm({ counter, onDone, onCancel, onSignUp }: Props) {
   const editing = !!counter;
+  const holidayLocked = counter?.source === 'HOLIDAY';
   const zones = useMemo(allTimezones, []);
   const defaultZone = deviceTimezone();
 
@@ -54,7 +55,7 @@ export function CounterForm({ counter, onDone, onCancel, onSignUp }: Props) {
         await updateCounter(counter.id, {
           name,
           description,
-          targetDate: counter.type === 'TARGET' ? targetDate : undefined,
+          targetDate: counter.type === 'TARGET' && !holidayLocked ? targetDate : undefined,
           color,
           favorite,
         });
@@ -113,7 +114,13 @@ export function CounterForm({ counter, onDone, onCancel, onSignUp }: Props) {
       {type === 'TARGET' && (
         <label>
           {t.fields.targetDate}
-          <input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
+          <input
+            type="date"
+            value={targetDate}
+            onChange={(e) => setTargetDate(e.target.value)}
+            disabled={holidayLocked}
+          />
+          {holidayLocked && <small>{t.holidayDateLocked}</small>}
         </label>
       )}
 

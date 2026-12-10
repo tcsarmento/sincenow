@@ -17,7 +17,8 @@ import org.springframework.stereotype.Repository;
 public class CounterRepository {
     public record CounterRow(UUID id, UUID userId, String name, String description, CounterType type,
                              LocalDate startDate, LocalDate targetDate, String timezoneId, String icon, String color,
-                             boolean favorite, long version, Instant createdAt, Instant updatedAt) {}
+                             boolean favorite, long version, Instant createdAt, Instant updatedAt,
+                             String source, String holidayKey) {}
 
     public record EventRow(UUID id, UUID counterId, String eventType, Instant eventDate, String origin,
                            Instant clientEventAt, String description, Instant createdAt) {}
@@ -25,7 +26,7 @@ public class CounterRepository {
     public record AuditRow(UUID id, UUID counterId, String action, String oldValue, String newValue, Instant createdAt) {}
 
     private static final String COLS = "id, user_id, name, description, type, start_date, target_date, timezone_id, "
-            + "icon, color, favorite, version, created_at, updated_at";
+            + "icon, color, favorite, version, created_at, updated_at, source, holiday_key";
     private static final String EVENT_COLS = "id, counter_id, event_type, event_date, origin, client_event_at, description, created_at";
 
     private final JdbcClient jdbc;
@@ -39,7 +40,8 @@ public class CounterRepository {
                 rs.getString("description"), CounterType.valueOf(rs.getString("type")),
                 rs.getObject("start_date", LocalDate.class), rs.getObject("target_date", LocalDate.class),
                 rs.getString("timezone_id"), rs.getString("icon"), rs.getString("color"), rs.getBoolean("favorite"),
-                rs.getLong("version"), instant(rs, "created_at"), instant(rs, "updated_at"));
+                rs.getLong("version"), instant(rs, "created_at"), instant(rs, "updated_at"),
+                rs.getString("source"), rs.getString("holiday_key"));
     }
 
     private static EventRow mapEvent(ResultSet rs, int i) throws SQLException {
@@ -52,13 +54,15 @@ public class CounterRepository {
     public boolean insert(CounterRow c) {
         return jdbc.sql("""
                 INSERT INTO counters (id, user_id, name, description, type, start_date, target_date, timezone_id,
-                                      icon, color, favorite, version, created_at, updated_at)
-                VALUES (:id, :user, :name, :desc, :type, :start, :target, :tz, :icon, :color, :fav, 0, :now, :now)
-                ON CONFLICT (id) DO NOTHING""")
+                                      icon, color, favorite, version, created_at, updated_at, source, holiday_key)
+                VALUES (:id, :user, :name, :desc, :type, :start, :target, :tz, :icon, :color, :fav, 0, :now, :now,
+                        :source, :hkey)
+                ON CONFLICT DO NOTHING""")
                 .param("id", c.id()).param("user", c.userId()).param("name", c.name()).param("desc", c.description())
                 .param("type", c.type().name()).param("start", c.startDate()).param("target", c.targetDate())
                 .param("tz", c.timezoneId()).param("icon", c.icon()).param("color", c.color())
                 .param("fav", c.favorite()).param("now", ts(c.createdAt()))
+                .param("source", c.source()).param("hkey", c.holidayKey())
                 .update() == 1;
     }
 
@@ -66,6 +70,11 @@ public class CounterRepository {
     public Optional<CounterRow> find(UUID id, UUID userId) {
         return jdbc.sql("SELECT " + COLS + " FROM counters WHERE id = :id AND user_id = :user")
                 .param("id", id).param("user", userId).query(CounterRepository::map).optional();
+    }
+
+    public Optional<CounterRow> findByHolidayKey(UUID userId, String holidayKey) {
+        return jdbc.sql("SELECT " + COLS + " FROM counters WHERE user_id = :user AND holiday_key = :key")
+                .param("user", userId).param("key", holidayKey).query(CounterRepository::map).optional();
     }
 
     public List<CounterRow> list(UUID userId) {

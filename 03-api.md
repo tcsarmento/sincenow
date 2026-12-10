@@ -50,7 +50,7 @@ Operações de contador (criar, editar, alterar data inicial) seguem o mesmo lot
 | Método | Endpoint | Descrição |
 |---|---|---|
 | GET | /users/me | Consultar usuário (inclui `genericPushText`) |
-| PATCH | /users/me | Atualizar preferência `{"genericPushText": boolean}` (400 se não for booleano) |
+| PATCH | /users/me | Atualizar preferências, todos os campos opcionais: `{"genericPushText": boolean, "holidaysEnabled": boolean, "holidaysDismissed": ["YYYY-MM-DD:SLUG"]}` (400 se tipo inválido; lista com no máximo 20 itens). `GET /users/me` devolve os três campos |
 | GET | /users/me/export | Exportar todos os dados em JSON |
 | DELETE | /users/me | Excluir conta |
 

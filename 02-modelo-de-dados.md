@@ -66,6 +66,11 @@ CREATE INDEX idx_counter_audit_counter
 ```
 Exemplo: `START_DATE_CHANGED`, com `old_value {"startDate":"2025-01-01"}` e `new_value {"startDate":"2025-03-01","source":"OFFLINE","clientChangedAt":"..."}`.
 
+### Feriados (RN029)
+- `counters`: `source` (VARCHAR(10) NOT NULL DEFAULT 'USER'; `USER` ou `HOLIDAY`) e `holiday_key` (VARCHAR(40), nulo para USER). Índice único parcial (`user_id`, `holiday_key`) WHERE `holiday_key` IS NOT NULL.
+- `users`: `holidays_enabled` (boolean NOT NULL DEFAULT false) e `holidays_dismissed` (JSONB NOT NULL DEFAULT '[]', lista de `holidayKey` do mês corrente; o cliente remove as antigas).
+- IndexedDB: `Counter` ganha `source?: 'USER' | 'HOLIDAY'` e `holidayKey?: string`; configurações locais do visitante guardam `holidaysEnabled`, `holidaysDismissed` e `holidaysRefreshedMonth` (`YYYY-MM`).
+
 ### Lembretes (RN028)
 - `reminder_rules`: `id`, `counter_id` (FK CASCADE), `kind` (`DAYS_BEFORE`, `ON_TARGET`, `FINAL_COUNTDOWN`, `MILESTONE`, `ANNIVERSARY`), `value` (INT, nulo quando não se aplica; em `ANNIVERSARY` é o intervalo em meses), `time_of_day` (TIME, padrão 09:00), `enabled`, `created_at`. Máximo de 5 por contador (aplicação).
 - `reminder_deliveries`: `id`, `rule_id` (FK CASCADE), `due_date` (DATE), `sent_at`; UNIQUE(`rule_id`, `due_date`) garante idempotência.
@@ -85,6 +90,7 @@ Exemplo: `START_DATE_CHANGED`, com `old_value {"startDate":"2025-01-01"}` e `new
 | V5 | counter_audit_events | P1 |
 | V6 | refresh_tokens, password_reset_tokens, email_verification_tokens | P1 |
 | V7 | reminder_rules, reminder_deliveries, push_subscriptions, users.generic_push_text | P2 |
+| V8 | counters.source, counters.holiday_key (+ índice único), users.holidays_enabled, users.holidays_dismissed | P2 |
 
 Depois de aplicada em qualquer ambiente real, uma migration não é modificada; mudanças viram migrations novas.
 

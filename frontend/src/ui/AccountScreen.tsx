@@ -8,6 +8,7 @@ import { requestSync } from '../sync/engine';
 import { acceptSyncConsent, deleteAccount, logout } from '../sync/session';
 import { useAppState } from '../sync/store';
 import type { QueueOp } from '../sync/types';
+import { HolidaySettings } from './HolidaySettings';
 import { PushSettings } from './PushSettings';
 
 interface Props {
@@ -79,6 +80,8 @@ export function AccountScreen({ onBack, onSignIn }: Props) {
         <button onClick={onSignIn}>
           {a.signIn} / {a.signUp}
         </button>
+        <hr />
+        <HolidaySettings />
       </section>
     );
   }
@@ -159,6 +162,9 @@ export function AccountScreen({ onBack, onSignIn }: Props) {
           {error}
         </p>
       )}
+
+      <hr />
+      <HolidaySettings />
 
       {user.emailVerified && (
         <>

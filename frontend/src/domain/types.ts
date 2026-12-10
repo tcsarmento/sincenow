@@ -19,6 +19,10 @@ export interface Counter {
   createdAt: string;
   updatedAt: string;
   syncStatus: SyncStatus;
+  /** RN029: ausente = USER. */
+  source?: 'USER' | 'HOLIDAY';
+  /** RN029: `YYYY-MM-DD:SLUG`, só em contadores HOLIDAY. */
+  holidayKey?: string;
 }
 
 export interface CounterEvent {

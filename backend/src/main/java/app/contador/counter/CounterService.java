@@ -83,14 +83,18 @@ public class CounterService {
         if (zone == null) codes.add("INVALID_TIMEZONE");
         else if (r.type() != null && r.startDate() != null) codes.addAll(startDateCodes(r.type(), r.startDate(), zone, now));
         if (r.type() == CounterType.TARGET && r.targetDate() == null) codes.add("TARGET_REQUIRED");
+        String source = r.source() == null ? "USER" : r.source();
+        codes.addAll(holidayCodes(source, r.holidayKey(), r.type()));
         if (!codes.isEmpty()) throw ApiException.validation(codes);
 
         CounterRow row = new CounterRow(r.id(), user.id(), r.name().trim(), blankToNull(r.description()), r.type(),
                 r.startDate(), r.type() == CounterType.TARGET ? r.targetDate() : null, r.timezoneId(),
-                blankToNull(r.icon()), blankToNull(r.color()), Boolean.TRUE.equals(r.favorite()), 0, now, now);
+                blankToNull(r.icon()), blankToNull(r.color()), Boolean.TRUE.equals(r.favorite()), 0, now, now, source, r.holidayKey());
         if (repo.insert(row)) return new Created(toDto(find(user, r.id()), now), true);
 
+        // Mesmo id do usuário, ou mesmo holidayKey com outro id (outro dispositivo): devolve o existente, sem duplicar.
         CounterRow existing = repo.find(r.id(), user.id())
+                .or(() -> r.holidayKey() == null ? java.util.Optional.empty() : repo.findByHolidayKey(user.id(), r.holidayKey()))
                 .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "ID_TAKEN"));
         return new Created(toDto(existing, now), false);
     }
@@ -183,7 +187,32 @@ public class CounterService {
         Instant last = repo.lastReset(c.id()).orElse(null);
         var r = CounterCalculator.calculate(c, last, now);
         return new CounterDto(c.id(), c.name(), c.description(), c.type(), c.startDate(), c.targetDate(), c.timezoneId(),
-                c.icon(), c.color(), c.favorite(), c.version(), c.createdAt(), c.updatedAt(), r.days(), r.kind().name(), last);
+                c.icon(), c.color(), c.favorite(), c.version(), c.createdAt(), c.updatedAt(), r.days(), r.kind().name(), last,
+                c.source(), c.holidayKey());
+    }
+
+    private static final java.util.regex.Pattern HOLIDAY_KEY =
+            java.util.regex.Pattern.compile("^\\d{4}-\\d{2}-\\d{2}:[A-Za-z0-9_-]{1,29}$");
+
+    /** RN029: HOLIDAY exige holidayKey YYYY-MM-DD:SLUG e type TARGET; USER não aceita holidayKey. */
+    private static List<String> holidayCodes(String source, String key, CounterType type) {
+        List<String> codes = new ArrayList<>();
+        if (!source.equals("USER") && !source.equals("HOLIDAY")) { codes.add("INVALID_SOURCE"); return codes; }
+        if (source.equals("USER")) {
+            if (key != null) codes.add("HOLIDAY_KEY_NOT_ALLOWED");
+            return codes;
+        }
+        if (key == null || !HOLIDAY_KEY.matcher(key).matches() || !validDate(key.substring(0, 10))) codes.add("INVALID_HOLIDAY_KEY");
+        if (type != null && type != CounterType.TARGET) codes.add("HOLIDAY_REQUIRES_TARGET");
+        return codes;
+    }
+
+    public static boolean validHolidayKey(String key) {
+        return key != null && HOLIDAY_KEY.matcher(key).matches() && validDate(key.substring(0, 10));
+    }
+
+    private static boolean validDate(String s) {
+        try { LocalDate.parse(s); return true; } catch (DateTimeException e) { return false; }
     }
 
     static EventDto toEventDto(CounterRepository.EventRow e) {

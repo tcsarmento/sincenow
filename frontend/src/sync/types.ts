@@ -25,6 +25,8 @@ export interface ServerCounter {
   currentDays: number;
   resultKind: string;
   lastResetAt?: string;
+  source?: 'USER' | 'HOLIDAY';
+  holidayKey?: string | null;
 }
 
 export interface ServerEvent {

@@ -17,7 +17,7 @@ class CounterCalculatorTest {
 
     private static CounterRow counter(CounterType type, String start, String target, String tz) {
         return new CounterRow(UUID.randomUUID(), UUID.randomUUID(), "x", null, type, LocalDate.parse(start),
-                target == null ? null : LocalDate.parse(target), tz, null, null, false, 0, NOW, NOW);
+                target == null ? null : LocalDate.parse(target), tz, null, null, false, 0, NOW, NOW, "USER", null);
     }
 
     @Test

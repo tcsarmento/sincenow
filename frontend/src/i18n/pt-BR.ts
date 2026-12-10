@@ -16,6 +16,10 @@ export const t = {
   resetNote: 'O reinício usa a data de hoje no fuso do contador e não pode ser retroativo.',
   confirmDelete: 'Excluir definitivamente',
   deleteNote: 'Apaga o contador e todo o histórico neste dispositivo.',
+  holidayBadge: 'Feriado',
+  holidayToday: 'é hoje',
+  deleteHolidayNote:
+    'Este contador de feriado não volta até você desligar e ligar de novo "Feriados nacionais" na tela Conta.',
   history: 'Histórico',
   noHistory: 'Sem eventos ainda.',
   resetEvent: 'Reiniciado',
@@ -32,6 +36,7 @@ export const t = {
     favorite: 'Favorito',
   },
   timezoneLocked: 'O fuso não pode ser alterado depois de criado.',
+  holidayDateLocked: 'A data de um feriado não pode ser alterada.',
   timezoneCreateHint: 'Depois de criado, o fuso não poderá ser alterado.',
   startingOn: 'desde',
   targetOn: 'meta em',

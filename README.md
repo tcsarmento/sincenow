@@ -24,6 +24,7 @@ Nome provisório (ainda não definido). Documentação apenas; nenhum código fo
 - v1.1.1: correções (reset offline, idempotência, sessões, conflito, migrations).
 - v1.2: segurança, LGPD, infraestrutura, UX e stack.
 - v1.2.1: notificações Web Push só para usuários com conta (09, 07 NOT-001 a NOT-006).
+- v1.2.2: feriados nacionais como contadores do mês corrente (RN029, 07 HOL-001 a HOL-005).
 
 ## Observação
 As regras RN001 a RN012 (versões anteriores) não constavam do material recebido e não estão reproduzidas aqui. Em conflito, valem as decisões desta versão.

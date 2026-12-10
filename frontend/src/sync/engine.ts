@@ -228,6 +228,7 @@ export function toLocalCounter(s: ServerCounter): Counter {
     createdAt: s.createdAt,
     updatedAt: s.updatedAt,
     syncStatus: 'SYNCED',
+    ...(s.source === 'HOLIDAY' && { source: 'HOLIDAY' as const, holidayKey: s.holidayKey ?? undefined }),
   };
 }
 

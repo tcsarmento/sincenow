@@ -20,6 +20,7 @@ export function createSnapshot(c: Counter): Record<string, unknown> {
     icon: c.icon ?? '',
     color: c.color ?? '',
     favorite: c.favorite,
+    ...(c.source === 'HOLIDAY' && { source: 'HOLIDAY', holidayKey: c.holidayKey }),
   };
 }
 

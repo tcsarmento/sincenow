@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class UserRepository {
     public record UserRow(UUID id, String email, String passwordHash, Instant emailVerifiedAt, Instant createdAt,
-                          boolean genericPushText) {
+                          boolean genericPushText, boolean holidaysEnabled, String holidaysDismissed) {
         public boolean verified() { return emailVerifiedAt != null; }
     }
 
@@ -22,12 +22,14 @@ public class UserRepository {
         this.jdbc = jdbc;
     }
 
-    private static final String COLS = "id, email, password_hash, email_verified_at, created_at, generic_push_text";
+    private static final String COLS = "id, email, password_hash, email_verified_at, created_at, generic_push_text, "
+            + "holidays_enabled, holidays_dismissed::text AS holidays_dismissed";
 
     private static UserRow map(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
         return new UserRow(rs.getObject("id", UUID.class), rs.getString("email"), rs.getString("password_hash"),
                 instant(rs, "email_verified_at"), instant(rs, "created_at"),
-                rs.getBoolean("generic_push_text"));
+                rs.getBoolean("generic_push_text"), rs.getBoolean("holidays_enabled"),
+                rs.getString("holidays_dismissed"));
     }
 
     public boolean insert(UUID id, String email, String hash, Instant now) {
@@ -61,6 +63,14 @@ public class UserRepository {
     public void updateGenericPushText(UUID id, boolean value, Instant now) {
         jdbc.sql("UPDATE users SET generic_push_text = :v, updated_at = :now WHERE id = :id")
                 .param("id", id).param("v", value).param("now", ts(now)).update();
+    }
+
+    public void updateHolidays(UUID id, Boolean enabled, String dismissedJson, Instant now) {
+        jdbc.sql("""
+                UPDATE users SET holidays_enabled = COALESCE(:en, holidays_enabled),
+                       holidays_dismissed = COALESCE(CAST(:dis AS jsonb), holidays_dismissed), updated_at = :now
+                WHERE id = :id""")
+                .param("id", id).param("en", enabled).param("dis", dismissedJson).param("now", ts(now)).update();
     }
 
     /** Remove o usuário; tudo que depende dele cai em cascata (RN016). */

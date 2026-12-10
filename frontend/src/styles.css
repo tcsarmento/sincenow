@@ -139,6 +139,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .card-main { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .card-name { font-weight: 650; overflow-wrap: anywhere; font-size: 1.02rem; }
 .card-desc { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-weight: 600; }
 .card-type { color: var(--muted); font-size: .75rem; }
 .card-arrow { color: var(--muted); width: 20px; height: 20px; flex-shrink: 0; }
 

@@ -110,6 +110,15 @@ Backups e logs por no máximo 30 dias. A política de privacidade informa que da
 - Entrega para todos os dispositivos ativos; subscription que retorna 404/410 é removida.
 - Exclusão de conta apaga regras e subscriptions.
 
+## RN029 — Feriados nacionais como contadores
+- Opção "Feriados nacionais" (desligada por padrão). Ligada, o app mantém contadores TARGET dos feriados **do mês corrente** que ainda não passaram (data >= hoje). Em 10/12/2026, só o Natal.
+- Feriados (lei federal, 10): Confraternização Universal (1/1), Sexta-feira Santa (Páscoa − 2 dias), Tiradentes (21/4), Dia do Trabalho (1/5), Independência (7/9), N. Sra. Aparecida (12/10), Finados (2/11), Proclamação da República (15/11), Consciência Negra (20/11, só a partir de 2024), Natal (25/12). Carnaval e Corpus Christi (pontos facultativos) ficam fora. Cálculo local, sem API externa; Páscoa pelo algoritmo gregoriano (Meeus/Jones/Butcher).
+- Contador criado: `type=TARGET`, `name`=nome do feriado, `startDate`=dia da criação, `targetDate`=data do feriado, `timezoneId`=fuso do usuário na criação (imutável, RN anteriores), `source=HOLIDAY`, `holidayKey`=`YYYY-MM-DD:SLUG`. "Hoje" e "mês corrente" usam o fuso do usuário.
+- Atualização local, idempotente, ao abrir o app, ao voltar ao primeiro plano e ao ligar a opção: (1) remove contadores HOLIDAY com `targetDate` anterior a hoje (o do dia do feriado fica até o fim do dia, mostrando "é hoje"); (2) cria os do mês corrente com data >= hoje, que não existam e não tenham sido dispensados. Sem job de servidor.
+- Apagar um feriado individualmente o dispensa: não é recriado. Desligar a opção remove só contadores HOLIDAY e limpa os dispensados (ligar de novo os restaura). Contadores do usuário nunca são tocados. Nome e cor editados são preservados; a `targetDate` de um contador HOLIDAY não é editável.
+- Opção por conta: logado, `users.holidays_enabled` e `users.holidays_dismissed` valem para todos os dispositivos; visitante guarda só local. Id do contador determinístico (UUIDv5 de `escopo:holidayKey`, escopo = id do usuário) e índice único (`user_id`, `holiday_key`) evitam duplicatas entre dispositivos. Ao criar conta, os de feriado do visitante são descartados e recriados com o escopo da conta.
+- Sem lembretes por padrão; o usuário pode adicionar regras RN028 manualmente. Remover o contador apaga as regras (CASCADE).
+
 ## Decisões complementares
 - Data futura: proibida em CONTINUOUS e RESETTABLE; em TARGET a data-alvo manda.
 - Fuso imutável no MVP.

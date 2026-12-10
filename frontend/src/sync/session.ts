@@ -3,6 +3,7 @@ import { api, type SessionUser } from '../api/endpoints';
 import { db } from '../data/db';
 import { META_SYNC_USER, getMeta, setMeta } from './meta';
 import { rebuildQueueFromLocal } from './queue';
+import { adoptAccountScope, discardHolidayCounters, refreshHolidays } from '../data/holidayService';
 import { requestSync } from './engine';
 import { getState, replaceSession, setState } from './store';
 
@@ -61,11 +62,16 @@ export async function initSession(): Promise<void> {
   }
 }
 
-async function establish(user: SessionUser): Promise<void> {
+type EstablishKind = 'resume' | 'login' | 'register';
+
+async function establish(user: SessionUser, kind: EstablishKind = 'resume'): Promise<void> {
   writeHint(user);
   replaceSession({ status: 'authenticated', user });
+  // RN029: contadores de feriado de outro escopo (visitante) não migram; são recriados com o escopo da conta.
+  await adoptAccountScope(user.id, { adoptLocal: kind === 'register', resetCache: kind === 'login' });
   await evaluateConsent(user);
   void requestSync();
+  void refreshHolidays();
 }
 
 /**
@@ -102,11 +108,11 @@ export async function acceptSyncConsent(): Promise<void> {
 }
 
 export async function login(email: string, password: string): Promise<void> {
-  await establish(await api.login(email, password));
+  await establish(await api.login(email, password), 'login');
 }
 
 export async function register(email: string, password: string): Promise<void> {
-  await establish(await api.register(email, password));
+  await establish(await api.register(email, password), 'register');
 }
 
 /** Sai da conta e mantém os dados locais (PWA-014). */
@@ -127,8 +133,10 @@ export async function logout(): Promise<void> {
 export async function deleteAccount(): Promise<void> {
   await api.deleteAccount();
   await setMeta(META_SYNC_USER, undefined);
+  await discardHolidayCounters(); // ids do escopo da conta apagada
   await rebuildQueueFromLocal(new Date());
   toGuest();
+  void refreshHolidays();
 }
 
 /** Atualiza o usuário (ex.: depois de confirmar o e-mail) e sincroniza. */

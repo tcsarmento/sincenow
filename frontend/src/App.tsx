@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { APP_NAME } from '../app.config';
 import { db } from './data/db';
+import { refreshHolidays } from './data/holidayService';
 import type { Counter, CounterEvent } from './domain/types';
 import { t } from './i18n/pt-BR';
 import { counterIdFromPath } from './push/payload';
@@ -47,7 +48,11 @@ export default function App() {
 
   useEffect(() => {
     if (location.pathname !== '/') history.replaceState(null, '', '/'); // tira o token da barra de endereço
-    void initSession();
+    void initSession().then(() => refreshHolidays());
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refreshHolidays();
+    };
+    document.addEventListener('visibilitychange', onVisible);
     // Clique em notificação com o app já aberto: o service worker pede a navegação.
     const onMessage = (e: MessageEvent) => {
       if (e.data?.type !== 'navigate' || typeof e.data.url !== 'string') return;
@@ -58,6 +63,7 @@ export default function App() {
     const stopSync = startAutoSync();
     return () => {
       navigator.serviceWorker?.removeEventListener('message', onMessage);
+      document.removeEventListener('visibilitychange', onVisible);
       stopSync();
     };
   }, []);

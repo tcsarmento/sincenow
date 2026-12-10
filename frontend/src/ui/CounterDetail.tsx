@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type CSSProperties } from 'react';
 import { db } from '../data/db';
-import { deleteCounter, resetCounter } from '../data/repo';
+import { deleteCounterAndDismiss } from '../data/holidayService';
+import { resetCounter } from '../data/repo';
 import { calculate } from '../domain/calc';
 import type { Counter } from '../domain/types';
 import { formatDate, formatInstant, resultLabel, t, typeLabels } from '../i18n/pt-BR';
@@ -89,7 +90,7 @@ export function CounterDetail({ counter, now, onBack, onEdit }: Props) {
           <button
             className="danger"
             onClick={async () => {
-              await deleteCounter(counter.id);
+              await deleteCounterAndDismiss(counter.id);
               onBack();
             }}
           >
@@ -101,7 +102,9 @@ export function CounterDetail({ counter, now, onBack, onEdit }: Props) {
           </button>
         )}
       </div>
-      {confirming === 'delete' && <p className="muted">{t.deleteNote}</p>}
+      {confirming === 'delete' && (
+        <p className="muted">{counter.source === 'HOLIDAY' ? t.deleteHolidayNote : t.deleteNote}</p>
+      )}
 
       <h3>{t.history}</h3>
       {history.length === 0 ? (

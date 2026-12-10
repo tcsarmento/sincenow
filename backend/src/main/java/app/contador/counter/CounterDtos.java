@@ -9,7 +9,8 @@ public final class CounterDtos {
     private CounterDtos() {}
 
     public record CreateRequest(UUID id, String name, String description, CounterType type, LocalDate startDate,
-                                LocalDate targetDate, String timezoneId, String icon, String color, Boolean favorite) {}
+                                LocalDate targetDate, String timezoneId, String icon, String color, Boolean favorite,
+                                String source, String holidayKey) {}
 
     /** Edição de campos comuns; tipo, fuso e data inicial não mudam por aqui. */
     public record UpdateRequest(Long expectedVersion, String name, String description, LocalDate targetDate,
@@ -20,7 +21,7 @@ public final class CounterDtos {
     public record CounterDto(UUID id, String name, String description, CounterType type, LocalDate startDate,
                              LocalDate targetDate, String timezoneId, String icon, String color, boolean favorite,
                              long version, Instant createdAt, Instant updatedAt, long currentDays, String resultKind,
-                             Instant lastResetAt) {}
+                             Instant lastResetAt, String source, String holidayKey) {}
 
     public record StartDateResponse(UUID id, LocalDate startDate, long currentDays, long version) {}
 

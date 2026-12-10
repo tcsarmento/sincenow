@@ -18,7 +18,7 @@ export function CounterCard({ counter, events, now, onOpen }: Props) {
     <button className="card" style={style} onClick={onOpen}>
       <span className="card-value">
         <strong>{result.days}</strong>
-        <small>{resultLabel(result)}</small>
+        <small>{counter.source === 'HOLIDAY' && result.kind === 'AFTER_TARGET' && result.days === 0 ? t.holidayToday : resultLabel(result)}</small>
       </span>
       <span className="card-main">
         <span className="card-name">
@@ -27,7 +27,9 @@ export function CounterCard({ counter, events, now, onOpen }: Props) {
           {counter.syncStatus === 'CONFLICT' && <span aria-label="conflito de sincronização"> ⚠</span>}
         </span>
         {counter.description && <span className="card-desc">{counter.description}</span>}
-        <span className="card-type">{typeLabels[counter.type]}</span>
+        <span className="card-type">
+          {counter.source === 'HOLIDAY' ? <span className="badge">{t.holidayBadge}</span> : typeLabels[counter.type]}
+        </span>
       </span>
       <Chevron className="card-arrow" />
       <span className="sr-only">{t.edit}</span>

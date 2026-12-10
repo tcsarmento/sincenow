@@ -19,6 +19,10 @@ import {
 } from '../domain/validation';
 
 export interface NewCounter {
+  /** Só para contadores de feriado (id determinístico, RN029). */
+  id?: string;
+  source?: 'USER' | 'HOLIDAY';
+  holidayKey?: string;
   name: string;
   description?: string;
   type: CounterType;
@@ -50,7 +54,7 @@ export async function createCounter(input: NewCounter, now = new Date()): Promis
 
   const iso = now.toISOString();
   const counter: Counter = {
-    id: newId(),
+    id: input.id ?? newId(),
     name: input.name.trim(),
     description: input.description?.trim() || undefined,
     type: input.type,
@@ -64,6 +68,7 @@ export async function createCounter(input: NewCounter, now = new Date()): Promis
     createdAt: iso,
     updatedAt: iso,
     syncStatus: 'PENDING',
+    ...(input.source === 'HOLIDAY' && { source: 'HOLIDAY' as const, holidayKey: input.holidayKey }),
   };
   await db.transaction('rw', db.counters, db.queue, async () => {
     await db.counters.add(counter);
